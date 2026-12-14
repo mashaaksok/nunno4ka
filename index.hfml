@@ -1,544 +1,542 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>nunno4ka — что посмотрим?</title>
   <style>
     :root {
-      --bg: #0f0f14;
-      --card: #181822;
-      --card-2: #21212e;
-      --text: #f5f5fa;
-      --muted: #9e9eb3;
-      --accent: #a855f7;
-      --accent-2: #ec4899;
-      --ok: #22c55e;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #0b0c0e;
+      --panel: #13151a;
+      --panel-2: #1a1d24;
+      --line: rgba(255,255,255,.09);
+      --text: #f3f5f8;
+      --muted: #9aa2b1;
+      --accent: #ff5a36;
+      --accent-soft: rgba(255,90,54,.16);
+      --ok: #2ecc71;
+      --radius: 16px;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #1f1633 0%, var(--bg) 55%);
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 64px;
+      min-height: 100dvh;
+      padding-bottom: 88px;
     }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+    header.top {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 12, 14, .82);
+      border-bottom: 1px solid var(--line);
     }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 60px; flex-wrap: wrap;
     }
-    h1 {
-      margin: 0;
-      font-size: 26px;
-      letter-spacing: -0.02em;
+    .brand { font-weight: 800; letter-spacing: .02em; font-size: 18px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent;
+      padding: 7px 12px; border-radius: 999px; color: var(--muted); font-size: 14px;
     }
+    .tab-btn[aria-pressed="true"], .tab-btn.active {
+      background: var(--panel-2); color: var(--text); border-color: var(--line);
+    }
+    .accent {
+      background: var(--accent); color: #fff; border: none;
+      padding: 9px 14px; border-radius: 12px; font-weight: 600;
+    }
+    .secondary {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+      padding: 8px 12px; border-radius: 12px;
+    }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin: 20px 0 14px;
+    }
+    .filters-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="search"], input[type="url"], input[type="text"], input[type="password"], select, textarea {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: 12px; padding: 9px 12px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .thumb-wrap { position: relative; aspect-ratio: 16 / 9; background: #07080a; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .badge {
-      font-size: 12px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      position: absolute; top: 10px; left: 10px;
+      background: rgba(11,12,14,.82); border: 1px solid var(--line);
+      padding: 4px 8px; border-radius: 999px; font-size: 12px;
     }
-    .badge.live {
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.35);
+    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .card-title { margin: 0; font-size: 15px; line-height: 1.35; }
+    .card-actions {
+      margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
+    .fire-btn {
+      background: var(--accent-soft); border: 1px solid rgba(255,90,54,.35);
+      color: #ff9c85; padding: 7px 11px; border-radius: 10px; font-weight: 700;
     }
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 600px) {
-      .row { grid-template-columns: 1fr; }
-    }
-    input, select, button {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus, select:focus {
-      border-color: var(--accent);
-    }
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border: none;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-    button:hover { opacity: 0.94; }
-    button:active { transform: scale(0.99); }
-    button.secondary {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      font-weight: 500;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .tab {
-      width: auto;
-      padding: 8px 14px;
-      font-size: 13px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .tab.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(168, 85, 247, 0.16);
-    }
-    .list {
-      display: grid;
-      gap: 10px;
-    }
-    .item {
-      display: flex;
-      gap: 12px;
+    .fire-btn.voted { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .deck {
+      max-width: 520px; margin: 20px auto; display: flex; flex-direction: column; gap: 14px;
       align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
     }
-    .thumb {
-      width: 92px;
-      height: 54px;
-      border-radius: 8px;
-      object-fit: cover;
-      background: var(--card-2);
-      flex-shrink: 0;
+    .deck-card { width: 100%; }
+    .deck-controls { display: flex; gap: 10px; width: 100%; justify-content: center; flex-wrap: wrap; }
+    .deck-controls button { padding: 11px 16px; border-radius: 12px; font-weight: 600; }
+
+    .mod-box {
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px; margin-top: 20px;
     }
-    .meta {
-      flex: 1;
-      min-width: 0;
+    .mod-row {
+      display: flex; gap: 10px; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--line);
     }
-    .title {
-      font-weight: 600;
-      font-size: 15px;
-      margin-bottom: 4px;
-      word-break: break-word;
+    .mod-row:last-child { border-bottom: none; }
+    .mod-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+
+    dialog {
+      background: var(--panel); color: var(--text); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px; width: min(460px, calc(100% - 24px));
     }
-    .sub {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+    dialog::backdrop { background: rgba(0,0,0,.65); backdrop-filter: blur(4px); }
+    .form-col { display: flex; flex-direction: column; gap: 12px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+
+    .dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 25;
+      background: rgba(19,21,26,.92); border: 1px solid var(--line); backdrop-filter: blur(12px);
+      border-radius: 999px; padding: 6px 10px; display: flex; gap: 6px; align-items: center;
     }
-    .sub a {
-      color: #c4b5fd;
-      text-decoration: none;
+    .dock button {
+      background: transparent; border: none; padding: 8px 12px; border-radius: 999px;
+      color: var(--muted); font-size: 13px; font-weight: 600;
     }
-    .actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-shrink: 0;
-    }
-    .vote-btn {
-      width: auto;
-      padding: 8px 12px;
-      font-size: 13px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
-    .vote-btn.voted {
-      border-color: var(--accent);
-      background: rgba(168, 85, 247, 0.22);
-    }
-    .small-btn {
-      width: auto;
-      padding: 8px 10px;
-      font-size: 12px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-    }
-    .status {
-      margin-top: 8px;
-      font-size: 13px;
-      color: var(--muted);
-      min-height: 18px;
-    }
-    .host-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .host-bar input {
-      max-width: 220px;
-    }
-    .host-bar button {
-      width: auto;
-    }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 28px 12px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-    }
+    .dock button.active { background: var(--panel-2); color: var(--text); }
+    .dock .suggest-pill { background: var(--accent); color: #fff; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <h1>nunno4ka — предложка</h1>
-      <div id="connBadge" class="badge">Подключение...</div>
+  <header class="top">
+    <div class="shell nav">
+      <a class="brand" href="#feed">nunno4ka</a>
+      <div class="tabs" role="group" aria-label="Разделы">
+        <button class="tab-btn active" data-section="feed">Лента</button>
+        <button class="tab-btn" data-section="hall">Зал славы</button>
+        <button class="tab-btn" data-section="watched">Просмотрено</button>
+        <button class="tab-btn" data-section="mod">Модерация</button>
+      </div>
+      <button class="accent" id="open-suggest">+ Предложить</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div id="catalog-view">
+      <div class="toolbar">
+        <div class="filters-row">
+          <input id="search-input" type="search" placeholder="Поиск по названию...">
+          <select id="category-select" aria-label="Категория">
+            <option value="all">Все категории</option>
+            <option value="Разное">Разное</option>
+            <option value="Нарезки">Нарезки</option>
+            <option value="Смешное">Смешное</option>
+            <option value="Обзоры">Обзоры</option>
+          </select>
+          <select id="sort-select" aria-label="Сортировка">
+            <option value="fires">По огонькам</option>
+            <option value="new">Сначала новые</option>
+          </select>
+          <button class="secondary" id="random-btn" type="button">Случайное</button>
+        </div>
+        <div class="filters-row">
+          <button class="tab-btn active" data-mode="grid">Сетка</button>
+          <button class="tab-btn" data-mode="deck">Свайп</button>
+        </div>
+      </div>
+
+      <p class="muted" id="status-line">Загружаем видео из базы...</p>
+      <div class="grid" id="grid-container"></div>
+      <div class="deck" id="deck-container" hidden></div>
+      <p class="empty" id="empty-line" hidden>Пока здесь пусто.</p>
     </div>
 
-    <form id="suggestForm" class="panel">
-      <div class="row">
-        <input id="urlInput" type="url" placeholder="Ссылка на YouTube / видео / сериал" required />
-        <input id="titleInput" type="text" placeholder="Название (для YouTube подставится само)" />
+    <section id="mod-view" class="mod-box" hidden>
+      <div id="mod-login">
+        <h2>Вход в модерацию</h2>
+        <p class="muted">Введи ПИН-код модератора (по умолчанию <code>2026</code>).</p>
+        <form id="pin-form" class="filters-row">
+          <input id="pin-input" type="password" placeholder="ПИН-код" required>
+          <button class="accent" type="submit">Войти</button>
+        </form>
       </div>
-      <div class="row">
-        <input id="authorInput" type="text" placeholder="Твой ник (необязательно)" />
-        <button id="submitBtn" type="submit">Предложить</button>
+
+      <div id="mod-panel" hidden>
+        <div class="toolbar">
+          <h2>Очередь и управление</h2>
+          <button class="secondary" id="logout-btn" type="button">Выйти</button>
+        </div>
+        <h3>На проверке (pending)</h3>
+        <div id="pending-list"></div>
+        <h3 style="margin-top:24px;">Одобренные в подборке</h3>
+        <div id="approved-list"></div>
       </div>
-      <div id="formStatus" class="status"></div>
+    </section>
+  </main>
+
+  <nav class="dock" aria-label="Быстрая панель">
+    <button class="active" data-section="feed">Лента</button>
+    <button data-section="hall">Зал славы</button>
+    <button data-section="watched">Просмотрено</button>
+    <button class="suggest-pill" id="dock-suggest">+ Видео</button>
+  </nav>
+
+  <dialog id="suggest-dialog">
+    <div class="dialog-head">
+      <h2 style="margin:0;font-size:18px;">Предложить видео</h2>
+      <button class="secondary" id="close-suggest" type="button">✕</button>
+    </div>
+    <form id="suggest-form" class="form-col">
+      <label>
+        Ссылка на YouTube или видео
+        <input name="url" type="url" required placeholder="https://youtu.be/...">
+      </label>
+      <label>
+        Название
+        <input name="title" type="text" required maxlength="200" placeholder="Название ролика">
+      </label>
+      <label>
+        Категория
+        <select name="category">
+          <option value="Разное">Разное</option>
+          <option value="Нарезки">Нарезки</option>
+          <option value="Смешное">Смешное</option>
+          <option value="Обзоры">Обзоры</option>
+        </select>
+      </label>
+      <button class="accent" type="submit">Отправить на проверку</button>
+      <p class="muted" id="suggest-msg"></p>
     </form>
+  </dialog>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="queue" type="button">Очередь просмотра</button>
-      <button class="tab" data-tab="watched" type="button">Просмотрено</button>
-      <button class="tab" data-tab="host" type="button">Режим ведущей</button>
-    </div>
+  <script>
+    const SUPABASE_URL = 'https://lapyexfzddhudgkvzmxz.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_tgcjdtbUnsnE-trrVeXsOA_aOhtOhHm';
+    const MOD_PIN = '2026';
 
-    <div id="hostPanel" class="panel" style="display: none;">
-      <div class="host-bar">
-        <input id="hostPinInput" type="password" placeholder="PIN ведущей" />
-        <button id="unlockBtn" type="button" class="secondary">Открыть скрытое</button>
-        <span id="hostState" class="badge">Скрыто от зрителей</span>
-      </div>
-      <div class="status">Предложения зрителей сначала попадают в скрытую модерацию, чтобы в основном списке оставались только отобранные позиции.</div>
-    </div>
+    const headers = {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
 
-    <div id="itemsList" class="list"></div>
-  </div>
+    let allVideos = [];
+    let section = 'feed';
+    let viewMode = 'grid';
+    let deckIndex = 0;
+    let isMod = sessionStorage.getItem('nunno4ka_mod') === '1';
+    const votedIds = new Set(JSON.parse(localStorage.getItem('nunno4ka_voted') || '[]'));
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const SUPABASE_URL = "https://lapyexfzddhudgkvzmxz.supabase.co";
-    const SUPABASE_ANON_KEY = "Sb_publishable_tgcjdtbUnsnE-trrVeXsOA_aOhtOhHm";
-    const HOST_PIN = "1234"; // при желании поменяй на свой PIN
-
-    const connBadge = document.getElementById("connBadge");
-    const form = document.getElementById("suggestForm");
-    const urlInput = document.getElementById("urlInput");
-    const titleInput = document.getElementById("titleInput");
-    const authorInput = document.getElementById("authorInput");
-    const submitBtn = document.getElementById("submitBtn");
-    const formStatus = document.getElementById("formStatus");
-    const itemsList = document.getElementById("itemsList");
-    const hostPanel = document.getElementById("hostPanel");
-    const hostPinInput = document.getElementById("hostPinInput");
-    const unlockBtn = document.getElementById("unlockBtn");
-    const hostState = document.getElementById("hostState");
-
-    let supabase = null;
-    let items = [];
-    let currentTab = "queue";
-    let isHostUnlocked = false;
-    let votedIds = new Set(JSON.parse(localStorage.getItem("nunno_voted") || "[]"));
-
-    function extractYouTubeId(rawUrl) {
-      try {
-        const u = new URL(rawUrl);
-        if (u.hostname.includes("youtu.be")) return u.pathname.slice(1).split("/")[0];
-        if (u.searchParams.get("v")) return u.searchParams.get("v");
-        const m = u.pathname.match(/\/(shorts|embed|live)\/([^/?]+)/);
-        return m ? m[2] : null;
-      } catch {
-        return null;
-      }
+    function extractYouTubeId(url = '') {
+      const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
     }
 
-    async function fetchYouTubeTitle(rawUrl) {
-      const vid = extractYouTubeId(rawUrl);
-      if (!vid) return null;
-      try {
-        const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data.title || null;
-      } catch {
-        return null;
-      }
+    function getThumb(url) {
+      const id = extractYouTubeId(url);
+      return id
+        ? `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+        : 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><rect width="100%" height="100%" fill="%231a1d24"/><text x="50%" y="50%" fill="%239aa2b1" font-size="20" text-anchor="middle" dy=".3em">Видео</text></svg>';
     }
 
-    urlInput.addEventListener("blur", async () => {
-      if (titleInput.value.trim()) return;
-      const autoTitle = await fetchYouTubeTitle(urlInput.value.trim());
-      if (autoTitle && !titleInput.value.trim()) {
-        titleInput.value = autoTitle;
-      }
-    });
-
-    function saveLocalFallback() {
-      localStorage.setItem("nunno_items_fallback", JSON.stringify(items));
+    function escapeHtml(str = '') {
+      return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
 
-    function loadLocalFallback() {
-      items = JSON.parse(localStorage.getItem("nunno_items_fallback") || "[]");
-    }
-
-    async function initSupabase() {
-      try {
-        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const { data, error } = await supabase
-          .from("watch_items")
-          .select("*")
-          .order("votes", { ascending: false })
-          .order("created_at", { ascending: false });
-
-        if (error) throw error;
-        items = data || [];
-        connBadge.textContent = "Supabase • Live";
-        connBadge.classList.add("live");
-
-        supabase
-          .channel("watch_items_changes")
-          .on("postgres_changes", { event: "*", schema: "public", table: "watch_items" }, () => {
-            refreshItems();
-          })
-          .subscribe();
-      } catch (err) {
-        console.warn("Supabase fallback:", err);
-        connBadge.textContent = "Локальный режим";
-        loadLocalFallback();
+    async function fetchVideos() {
+      document.getElementById('status-line').textContent = 'Обновляем данные...';
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/videos?select=*&order=created_at.desc`, { headers });
+      if (!res.ok) {
+        document.getElementById('status-line').textContent = `Ошибка загрузки из базы (${res.status}). Проверь таблицу videos и политики RLS.`;
+        return;
       }
+      allVideos = await res.json();
       render();
     }
 
-    async function refreshItems() {
-      if (!supabase) return;
-      const { data, error } = await supabase
-        .from("watch_items")
-        .select("*")
-        .order("votes", { ascending: false })
-        .order("created_at", { ascending: false });
-      if (!error && data) {
-        items = data;
+    async function sendVote(id) {
+      const item = allVideos.find(v => v.id === id);
+      if (!item) return;
+      const already = votedIds.has(id);
+      const nextFires = Math.max(0, (item.fires || 0) + (already ? -1 : 1));
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${id}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ fires: nextFires })
+      });
+      if (res.ok) {
+        if (already) votedIds.delete(id); else votedIds.add(id);
+        localStorage.setItem('nunno4ka_voted', JSON.stringify([...votedIds]));
+        item.fires = nextFires;
         render();
       }
     }
 
-    function escapeHtml(str = "") {
-      return str.replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
+    async function updateVideo(id, patch) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${id}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify(patch)
+      });
+      if (res.ok) await fetchVideos();
+    }
+
+    async function deleteVideo(id) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/videos?id=eq.${id}`, {
+        method: 'DELETE',
+        headers
+      });
+      if (res.ok) await fetchVideos();
+    }
+
+    function getFilteredList() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('category-select').value;
+      const sort = document.getElementById('sort-select').value;
+
+      let list = allVideos.filter(v => v.status === 'approved');
+      if (section === 'hall') list = list.filter(v => Boolean(v.hall));
+      else if (section === 'watched') list = list.filter(v => Boolean(v.watched));
+      else list = list.filter(v => !v.watched);
+
+      if (cat !== 'all') list = list.filter(v => (v.category || 'Разное') === cat);
+      if (q) list = list.filter(v => (v.title || '').toLowerCase().includes(q));
+
+      if (sort === 'fires') list.sort((a, b) => (b.fires || 0) - (a.fires || 0));
+      else list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      return list;
+    }
+
+    function renderCard(v) {
+      const voted = votedIds.has(v.id);
+      return `
+        <article class="card">
+          <div class="thumb-wrap">
+            <img src="${getThumb(v.url)}" alt="${escapeHtml(v.title)}" loading="lazy">
+            <span class="badge">${escapeHtml(v.category || 'Разное')}</span>
+          </div>
+          <div class="card-body">
+            <h3 class="card-title"><a href="${escapeHtml(v.url)}" target="_blank" rel="noopener">${escapeHtml(v.title)}</a></h3>
+            <div class="card-actions">
+              <button class="fire-btn ${voted ? 'voted' : ''}" data-vote="${v.id}">🔥 ${v.fires || 0}</button>
+              <a class="secondary" href="${escapeHtml(v.url)}" target="_blank" rel="noopener">Открыть ↗</a>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderDeck(list) {
+      const box = document.getElementById('deck-container');
+      if (!list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      if (deckIndex >= list.length) deckIndex = 0;
+      const v = list[deckIndex];
+      box.innerHTML = `
+        <div class="deck-card">${renderCard(v)}</div>
+        <div class="deck-controls">
+          <button class="secondary" id="deck-prev" type="button">← Назад</button>
+          <button class="fire-btn" id="deck-like" type="button">🔥 Огонёк (${v.fires || 0})</button>
+          <button class="secondary" id="deck-next" type="button">Дальше →</button>
+        </div>
+        <p class="muted">${deckIndex + 1} из ${list.length}</p>
+      `;
+      document.getElementById('deck-prev').onclick = () => { deckIndex = (deckIndex - 1 + list.length) % list.length; renderDeck(list); };
+      document.getElementById('deck-next').onclick = () => { deckIndex = (deckIndex + 1) % list.length; renderDeck(list); };
+      document.getElementById('deck-like').onclick = async () => { await sendVote(v.id); renderDeck(getFilteredList()); };
+    }
+
+    function renderMod() {
+      document.getElementById('mod-login').hidden = isMod;
+      document.getElementById('mod-panel').hidden = !isMod;
+      if (!isMod) return;
+
+      const pending = allVideos.filter(v => v.status === 'pending');
+      const approved = allVideos.filter(v => v.status === 'approved');
+
+      document.getElementById('pending-list').innerHTML = pending.length ? pending.map(v => `
+        <div class="mod-row">
+          <div>
+            <strong>${escapeHtml(v.title)}</strong> <span class="muted">(${escapeHtml(v.category || 'Разное')})</span><br>
+            <a class="muted" href="${escapeHtml(v.url)}" target="_blank" rel="noopener">${escapeHtml(v.url)}</a>
+          </div>
+          <div class="mod-btns">
+            <button class="accent" data-approve="${v.id}">Добавить</button>
+            <button class="secondary" data-reject="${v.id}">Отклонить</button>
+            <button class="secondary" data-del="${v.id}">Удалить</button>
+          </div>
+        </div>
+      `).join('') : '<p class="muted">Новых предложений нет.</p>';
+
+      document.getElementById('approved-list').innerHTML = approved.length ? approved.map(v => `
+        <div class="mod-row">
+          <div>
+            <strong>${escapeHtml(v.title)}</strong> <span class="muted">🔥 ${v.fires || 0}</span><br>
+            <span class="muted">${v.watched ? 'Просмотрено' : 'В ленте'} ${v.hall ? '· Зал славы' : ''}</span>
+          </div>
+          <div class="mod-btns">
+            <button class="secondary" data-watch="${v.id}" data-val="${!v.watched}">${v.watched ? 'Вернуть в ленту' : 'Просмотрено'}</button>
+            <button class="secondary" data-hall="${v.id}" data-val="${!v.hall}">${v.hall ? 'Убрать из зала' : 'В зал славы'}</button>
+            <button class="secondary" data-del="${v.id}">Удалить</button>
+          </div>
+        </div>
+      `).join('') : '<p class="muted">Одобренных видео пока нет.</p>';
     }
 
     function render() {
-      hostPanel.style.display = currentTab === "host" ? "block" : "none";
+      const isModTab = section === 'mod';
+      document.getElementById('catalog-view').hidden = isModTab;
+      document.getElementById('mod-view').hidden = !isModTab;
 
-      let filtered = [];
-      if (currentTab === "queue") {
-        filtered = items.filter((i) => i.status === "approved");
-      } else if (currentTab === "watched") {
-        filtered = items.filter((i) => i.status === "watched");
-      } else if (currentTab === "host") {
-        filtered = isHostUnlocked ? items.filter((i) => i.status === "pending") : [];
-      }
+      document.querySelectorAll('.tab-btn[data-section], .dock button[data-section]').forEach(el => {
+        el.classList.toggle('active', el.dataset.section === section);
+      });
+      document.querySelectorAll('.tab-btn[data-mode]').forEach(el => {
+        el.classList.toggle('active', el.dataset.mode === viewMode);
+      });
 
-      if (currentTab === "host" && !isHostUnlocked) {
-        itemsList.innerHTML = `<div class="empty">Введи PIN ведущей выше, чтобы посмотреть скрытые предложения зрителей.</div>`;
+      if (isModTab) {
+        renderMod();
         return;
       }
 
-      if (!filtered.length) {
-        itemsList.innerHTML = `<div class="empty">Здесь пока пусто.</div>`;
-        return;
+      const list = getFilteredList();
+      document.getElementById('status-line').textContent = `Найдено видео: ${list.length}`;
+      document.getElementById('empty-line').hidden = list.length > 0;
+
+      const gridEl = document.getElementById('grid-container');
+      const deckEl = document.getElementById('deck-container');
+      gridEl.hidden = viewMode !== 'grid';
+      deckEl.hidden = viewMode !== 'deck';
+
+      if (viewMode === 'grid') {
+        gridEl.innerHTML = list.map(renderCard).join('');
+      } else {
+        renderDeck(list);
       }
-
-      itemsList.innerHTML = filtered.map((item) => {
-        const ytId = extractYouTubeId(item.url);
-        const thumb = ytId
-          ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`
-          : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='100'%3E%3Crect width='100%25' height='100%25' fill='%2321212e'/%3E%3Ctext x='50%25' y='54%25' fill='%239e9eb3' font-size='14' text-anchor='middle' font-family='sans-serif'%3EVIDEO%3C/text%3E%3C/svg%3E";
-        const hasVoted = votedIds.has(String(item.id));
-
-        return `
-          <div class="item">
-            <img class="thumb" src="${thumb}" alt="" loading="lazy" />
-            <div class="meta">
-              <div class="title">${escapeHtml(item.title || item.url)}</div>
-              <div class="sub">
-                ${item.author ? `<span>от ${escapeHtml(item.author)}</span>` : ""}
-                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Открыть ссылку</a>
-              </div>
-            </div>
-            <div class="actions">
-              <button class="vote-btn ${hasVoted ? "voted" : ""}" data-vote="${item.id}" type="button">
-                ▲ ${item.votes ?? 0}
-              </button>
-              ${isHostUnlocked && item.status === "pending" ? `
-                <button class="small-btn" data-approve="${item.id}" type="button">В очередь</button>
-              ` : ""}
-              ${isHostUnlocked && item.status === "approved" ? `
-                <button class="small-btn" data-watch="${item.id}" type="button">Смотрели</button>
-              ` : ""}
-              ${isHostUnlocked ? `
-                <button class="small-btn" data-del="${item.id}" type="button">✕</button>
-              ` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
-    form.addEventListener("submit", async (e) => {
+    document.addEventListener('click', async e => {
+      const secBtn = e.target.closest('[data-section]');
+      if (secBtn) { section = secBtn.dataset.section; deckIndex = 0; render(); return; }
+
+      const modeBtn = e.target.closest('[data-mode]');
+      if (modeBtn) { viewMode = modeBtn.dataset.mode; render(); return; }
+
+      const voteBtn = e.target.closest('[data-vote]');
+      if (voteBtn) { await sendVote(Number(voteBtn.dataset.vote)); return; }
+
+      const appBtn = e.target.closest('[data-approve]');
+      if (appBtn) { await updateVideo(Number(appBtn.dataset.approve), { status: 'approved' }); return; }
+
+      const rejBtn = e.target.closest('[data-reject]');
+      if (rejBtn) { await updateVideo(Number(rejBtn.dataset.reject), { status: 'rejected' }); return; }
+
+      const watchBtn = e.target.closest('[data-watch]');
+      if (watchBtn) { await updateVideo(Number(watchBtn.dataset.watch), { watched: watchBtn.dataset.val === 'true' }); return; }
+
+      const hallBtn = e.target.closest('[data-hall]');
+      if (hallBtn) { await updateVideo(Number(hallBtn.dataset.hall), { hall: hallBtn.dataset.val === 'true' }); return; }
+
+      const delBtn = e.target.closest('[data-del]');
+      if (delBtn) { await deleteVideo(Number(delBtn.dataset.del)); }
+    });
+
+    ['search-input', 'category-select', 'sort-select'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+
+    document.getElementById('random-btn').addEventListener('click', () => {
+      const list = getFilteredList();
+      if (!list.length) return;
+      const pick = list[Math.floor(Math.random() * list.length)];
+      window.open(pick.url, '_blank', 'noopener');
+    });
+
+    const dialog = document.getElementById('suggest-dialog');
+    const openSuggest = () => { document.getElementById('suggest-msg').textContent = ''; dialog.showModal(); };
+    document.getElementById('open-suggest').onclick = openSuggest;
+    document.getElementById('dock-suggest').onclick = openSuggest;
+    document.getElementById('close-suggest').onclick = () => dialog.close();
+
+    document.getElementById('suggest-form').addEventListener('submit', async e => {
       e.preventDefault();
-      const url = urlInput.value.trim();
-      if (!url) return;
-
-      submitBtn.disabled = true;
-      formStatus.textContent = "Добавляю...";
-
-      let title = titleInput.value.trim();
-      if (!title) {
-        title = (await fetchYouTubeTitle(url)) || url;
-      }
-
+      const fd = new FormData(e.target);
       const payload = {
-        url,
-        title,
-        author: authorInput.value.trim() || null,
-        status: "pending",
-        votes: 1
+        url: String(fd.get('url')).trim(),
+        title: String(fd.get('title')).trim(),
+        category: String(fd.get('category') || 'Разное'),
+        status: 'pending',
+        fires: 0
       };
-
-      try {
-        if (supabase) {
-          const { data, error } = await supabase.from("watch_items").insert(payload).select().single();
-          if (error) throw error;
-          if (data?.id) {
-            votedIds.add(String(data.id));
-            localStorage.setItem("nunno_voted", JSON.stringify([...votedIds]));
-          }
-          await refreshItems();
-        } else {
-          const localItem = { id: Date.now(), ...payload };
-          items.unshift(localItem);
-          saveLocalFallback();
-          render();
-        }
-        urlInput.value = "";
-        titleInput.value = "";
-        formStatus.textContent = "Отправлено! Появится после проверки ведущей.";
-      } catch (err) {
-        console.error(err);
-        formStatus.textContent = "Ошибка отправки — проверь таблицу watch_items и политики RLS в Supabase.";
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
-    itemsList.addEventListener("click", async (e) => {
-      const voteBtn = e.target.closest("[data-vote]");
-      const approveBtn = e.target.closest("[data-approve]");
-      const watchBtn = e.target.closest("[data-watch]");
-      const delBtn = e.target.closest("[data-del]");
-
-      if (voteBtn) {
-        const id = voteBtn.dataset.vote;
-        const target = items.find((i) => String(i.id) === String(id));
-        if (!target) return;
-        const delta = votedIds.has(String(id)) ? -1 : 1;
-        const nextVotes = Math.max(0, (target.votes || 0) + delta);
-
-        if (delta > 0) votedIds.add(String(id));
-        else votedIds.delete(String(id));
-        localStorage.setItem("nunno_voted", JSON.stringify([...votedIds]));
-        target.votes = nextVotes;
-        render();
-
-        if (supabase) {
-          await supabase.from("watch_items").update({ votes: nextVotes }).eq("id", id);
-        } else {
-          saveLocalFallback();
-        }
-      }
-
-      if (approveBtn && isHostUnlocked) {
-        const id = approveBtn.dataset.approve;
-        if (supabase) {
-          await supabase.from("watch_items").update({ status: "approved" }).eq("id", id);
-          await refreshItems();
-        }
-      }
-
-      if (watchBtn && isHostUnlocked) {
-        const id = watchBtn.dataset.watch;
-        if (supabase) {
-          await supabase.from("watch_items").update({ status: "watched" }).eq("id", id);
-          await refreshItems();
-        }
-      }
-
-      if (delBtn && isHostUnlocked) {
-        const id = delBtn.dataset.del;
-        if (supabase) {
-          await supabase.from("watch_items").delete().eq("id", id);
-          await refreshItems();
-        }
-      }
-    });
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentTab = btn.dataset.tab;
-        render();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/videos`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload)
       });
-    });
-
-    unlockBtn.addEventListener("click", () => {
-      if (hostPinInput.value === HOST_PIN) {
-        isHostUnlocked = true;
-        hostState.textContent = "Режим ведущей открыт";
-        hostState.classList.add("live");
-        render();
+      if (res.ok) {
+        e.target.reset();
+        document.getElementById('suggest-msg').textContent = 'Отправлено! Появится в модерации.';
+        await fetchVideos();
       } else {
-        hostState.textContent = "Неверный PIN";
+        document.getElementById('suggest-msg').textContent = `Ошибка отправки (${res.status}).`;
       }
     });
 
-    initSupabase();
+    document.getElementById('pin-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (document.getElementById('pin-input').value === MOD_PIN) {
+        isMod = true;
+        sessionStorage.setItem('nunno4ka_mod', '1');
+        renderMod();
+      } else {
+        alert('Неверный ПИН-код');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      isMod = false;
+      sessionStorage.removeItem('nunno4ka_mod');
+      renderMod();
+    });
+
+    fetchVideos();
   </script>
 </body>
 </html>
