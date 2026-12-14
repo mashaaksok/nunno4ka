@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>nunno4ka — Видосы и Шоу</title>
+  <title>nunno4ka — Список просмотра</title>
   <style>
     :root {
       --bg: #090405;
@@ -197,7 +197,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -378,7 +378,6 @@
       backdrop-filter: blur(8px);
     }
 
-    .badge-type { background: rgba(255, 30, 56, 0.9); color: #fff; }
     .badge-pending { background: rgba(180, 110, 0, 0.92); color: #fff7e0; }
     .badge-queue { background: rgba(12, 5, 7, 0.84); border: 1px solid rgba(255,255,255,0.16); color: #ffd6dc; }
     .badge-done { background: rgba(24, 120, 80, 0.92); color: #e9fff5; }
@@ -445,7 +444,7 @@
 <body>
   <div class="container">
     <div class="topbar">
-      <span class="quick-hint">Список сохраняется в этом браузере • Для синхронизации между устройствами можно подключить общую базу</span>
+      <span class="quick-hint">Список сохраняется в этом браузере</span>
       <button class="btn-mod" id="modTopBtn">Модерация</button>
     </div>
 
@@ -456,13 +455,13 @@
         </div>
         <div>
           <h1><span>nunno4ka</span> смотрит</h1>
-          <p class="subtitle">Предложка зрителей и эфирный список видосов и шоу</p>
+          <p class="subtitle">Предложка зрителей и общий список просмотра</p>
           <div class="role-pill" id="roleBadge">Режим: Зритель</div>
         </div>
       </div>
       <div class="header-actions">
         <button class="btn-ghost" id="randomBtn">🎲 Выбрать случайное</button>
-        <button class="btn-primary" id="toggleSuggestBtn">+ Предложить видос / шоу</button>
+        <button class="btn-primary" id="toggleSuggestBtn">+ Предложить</button>
       </div>
     </header>
 
@@ -490,42 +489,31 @@
     </section>
 
     <section class="panel" id="suggestPanel">
-      <h3 id="formHeading">Предложить видос или шоу</h3>
+      <h3 id="formHeading">Предложить в список</h3>
       <form id="itemForm">
         <input id="editIdInput" type="hidden" />
         <div class="form-grid">
           <div>
             <label for="titleInput">Название *</label>
-            <input id="titleInput" type="text" placeholder="Например: Разбор странных шоу" required />
+            <input id="titleInput" type="text" placeholder="Например: Разбор странных моментов" required />
           </div>
           <div>
-            <label for="typeInput">Формат</label>
-            <select id="typeInput">
-              <option value="video">Видео</option>
-              <option value="show">Шоу</option>
-            </select>
-          </div>
-          <div>
-            <label for="urlInput">Ссылка на видео / шоу (YouTube и др.)</label>
+            <label for="urlInput">Ссылка (YouTube или другая)</label>
             <input id="urlInput" type="text" placeholder="https://youtu.be/... или https://youtube.com/watch?v=..." />
           </div>
           <div>
             <label for="coverInput">Своя обложка (ссылка на картинку, необязательно)</label>
             <input id="coverInput" type="text" placeholder="https://.../cover.jpg" />
           </div>
-        </div>
-        <div class="form-grid">
           <div>
             <label for="authorInput">От кого (ник)</label>
             <input id="authorInput" type="text" placeholder="Например: aksen_aksen" />
           </div>
+        </div>
+        <div class="form-grid">
           <div>
-            <label for="tagInput">Тег / длительность</label>
-            <input id="tagInput" type="text" placeholder="например: угар, 30 мин" />
-          </div>
-          <div>
-            <label for="noteInput">Комментарий</label>
-            <input id="noteInput" type="text" placeholder="Почему стоит посмотреть..." />
+            <label for="noteInput">Комментарий (необязательно)</label>
+            <input id="noteInput" type="text" placeholder="По желанию: пару слов или почему стоит глянуть..." />
           </div>
         </div>
         <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
@@ -545,26 +533,20 @@
         <div class="stat-label">В предложенном</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value" id="statVideos">0</div>
-        <div class="stat-label">Видосов</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-value" id="statShows">0</div>
-        <div class="stat-label">Шоу</div>
+        <div class="stat-value" id="statWatched">0</div>
+        <div class="stat-label">Просмотрено</div>
       </div>
     </section>
 
     <div class="toolbar">
       <div class="tabs" id="tabs">
         <button class="tab active" data-filter="all">Всё одобренное</button>
-        <button class="tab" data-filter="video">Видосы</button>
-        <button class="tab" data-filter="show">Шоу</button>
         <button class="tab" data-filter="pending">Предложенное</button>
         <button class="tab" data-filter="watched">Просмотрено</button>
       </div>
       <div class="controls-right">
         <div class="search-box">
-          <input id="searchInput" type="search" placeholder="Поиск по названию, тегу или нику..." />
+          <input id="searchInput" type="search" placeholder="Поиск по названию, комментарию или нику..." />
         </div>
         <div class="sort-box">
           <select id="sortSelect" aria-label="Сортировка">
@@ -594,8 +576,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "nunno4ka_watch_hub_v5";
-    const MOD_SESSION_KEY = "nunno4ka_mod_active_v5";
+    const STORAGE_KEY = "nunno4ka_watch_hub_v6";
+    const MOD_SESSION_KEY = "nunno4ka_mod_active_v6";
     const MOD_PASSWORD = "45144.SMOTRIM_nunno4ka";
 
     // Файл аватарки в корне репозитория рядом с index.html
@@ -604,12 +586,10 @@
     const DEFAULT_ITEMS = [
       {
         id: "demo-1",
-        title: "Разбираем самые странные шоу из интернета",
-        type: "show",
+        title: "Разбираем самые странные моменты из сети",
         url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         cover: "",
-        tag: "вечерний вайб",
-        note: "Пример карточки шоу — в режиме модерации её можно изменить или удалить.",
+        note: "Комментарий можно оставлять или не писать вовсе.",
         suggestedBy: "nunno4ka",
         status: "approved",
         watched: false,
@@ -617,12 +597,10 @@
       },
       {
         id: "demo-2",
-        title: "Кандидат на разбор из предложенного",
-        type: "video",
+        title: "Вариант из предложенного без комментария",
         url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
         cover: "",
-        tag: "предложка",
-        note: "Нажми «Модерация» вверху справа, чтобы одобрить в Видосы или Шоу.",
+        note: "",
         suggestedBy: "зритель",
         status: "pending",
         watched: false,
@@ -735,7 +713,7 @@
           formHeading.textContent = "Редактировать карточку";
           submitBtn.textContent = "Сохранить изменения";
         } else {
-          formHeading.textContent = "Добавить видос или шоу сразу в список";
+          formHeading.textContent = "Добавить сразу в список";
           submitBtn.textContent = "Добавить в список";
         }
       } else {
@@ -744,7 +722,7 @@
         topBtn.textContent = "Модерация";
         topBtn.classList.remove("active");
         footer.style.display = "none";
-        formHeading.textContent = "Предложить видос или шоу";
+        formHeading.textContent = "Предложить в список";
         submitBtn.textContent = "Отправить в предложенное";
       }
     }
@@ -753,8 +731,7 @@
       const approved = items.filter(i => i.status === "approved");
       document.getElementById("statApproved").textContent = approved.length;
       document.getElementById("statPending").textContent = items.filter(i => i.status === "pending").length;
-      document.getElementById("statVideos").textContent = approved.filter(i => i.type === "video").length;
-      document.getElementById("statShows").textContent = approved.filter(i => i.type === "show").length;
+      document.getElementById("statWatched").textContent = approved.filter(i => i.watched).length;
     }
 
     function renderPickedBanner() {
@@ -784,14 +761,12 @@
           if (item.status !== "pending") return false;
         } else {
           if (item.status !== "approved") return false;
-          if (currentFilter === "video" && item.type !== "video") return false;
-          if (currentFilter === "show" && item.type !== "show") return false;
           if (currentFilter === "watched" && !item.watched) return false;
         }
 
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
-          const hay = `${item.title} ${item.tag || ""} ${item.note || ""} ${item.suggestedBy || ""}`.toLowerCase();
+          const hay = `${item.title} ${item.note || ""} ${item.suggestedBy || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -818,13 +793,12 @@
       const filtered = getFilteredAndSortedItems();
 
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty">Здесь пока пусто. Загляни в другие вкладки, измени поиск или добавь новое видео / шоу.</div>`;
+        grid.innerHTML = `<div class="empty">Здесь пока пусто. Загляни в другие вкладки, измени поиск или предложи свой вариант.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(item => {
         const thumb = getThumbnail(item);
-        const typeLabel = item.type === "show" ? "Шоу" : "Видео";
         const safeUrl = normalizeUrl(item.url);
 
         let statusBadge = `<span class="badge badge-queue">В очереди</span>`;
@@ -837,10 +811,7 @@
         let modButtons = "";
         if (isMod) {
           if (item.status === "pending") {
-            modButtons += `
-              <button class="btn-approve" onclick="approveItem('${item.id}', 'video')">✓ В видосы</button>
-              <button class="btn-approve" onclick="approveItem('${item.id}', 'show')">✓ В шоу</button>
-            `;
+            modButtons += `<button class="btn-approve" onclick="approveItem('${item.id}')">✓ Одобрить</button>`;
           } else {
             modButtons += `
               <button onclick="toggleWatched('${item.id}')">${item.watched ? "↩ В очередь" : "✓ Готово"}</button>
@@ -853,27 +824,25 @@
           `;
         }
 
+        const cleanNote = (item.note || "").trim();
+
         return `
           <article class="card ${item.watched ? "watched" : ""} ${item.id === pickedId ? "picked" : ""}" data-id="${item.id}">
             <div class="thumb-wrap">
               ${
                 thumb
                   ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                     <div class="thumb-fallback" style="display:none;">NUNNO4KA • ${typeLabel.toUpperCase()}<small>Обложка недоступна</small></div>`
-                  : `<div class="thumb-fallback">NUNNO4KA • ${typeLabel.toUpperCase()}<small>Добавь ссылку на YouTube или обложку</small></div>`
+                     <div class="thumb-fallback" style="display:none;">NUNNO4KA<small>Обложка недоступна</small></div>`
+                  : `<div class="thumb-fallback">NUNNO4KA<small>Добавь ссылку на YouTube или обложку</small></div>`
               }
               <div class="badges">
-                <span class="badge badge-type">${typeLabel}</span>
                 ${statusBadge}
               </div>
             </div>
             <div class="card-body">
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
-              <div class="card-meta">
-                ${item.tag ? `# ${escapeHtml(item.tag)}` : ""}
-                ${item.suggestedBy ? `${item.tag ? " • " : ""}от ${escapeHtml(item.suggestedBy)}` : ""}
-              </div>
-              <p class="card-note">${escapeHtml(item.note || "")}</p>
+              ${item.suggestedBy ? `<div class="card-meta">от ${escapeHtml(item.suggestedBy)}</div>` : ""}
+              ${cleanNote ? `<p class="card-note">${escapeHtml(cleanNote)}</p>` : `<p class="card-note"></p>`}
               <div class="card-actions">
                 ${safeUrl ? `<a class="btn btn-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">▶ Открыть</a>` : ""}
                 ${modButtons}
@@ -884,9 +853,9 @@
       }).join("");
     }
 
-    window.approveItem = function(id, chosenType) {
+    window.approveItem = function(id) {
       if (!isMod) return showToast("Нужен вход в модерацию");
-      items = items.map(i => i.id === id ? { ...i, status: "approved", type: chosenType || i.type } : i);
+      items = items.map(i => i.id === id ? { ...i, status: "approved" } : i);
       saveItems();
       render();
       showToast("Одобрено и добавлено в список");
@@ -917,11 +886,9 @@
       editingId = id;
       document.getElementById("editIdInput").value = id;
       document.getElementById("titleInput").value = item.title || "";
-      document.getElementById("typeInput").value = item.type || "video";
       document.getElementById("urlInput").value = item.url || "";
       document.getElementById("coverInput").value = item.cover || "";
       document.getElementById("authorInput").value = item.suggestedBy || "";
-      document.getElementById("tagInput").value = item.tag || "";
       document.getElementById("noteInput").value = item.note || "";
       authPanel.classList.remove("open");
       suggestPanel.classList.add("open");
@@ -1011,11 +978,9 @@
 
       const payload = {
         title,
-        type: document.getElementById("typeInput").value,
         url: normalizeUrl(document.getElementById("urlInput").value),
         cover: normalizeUrl(document.getElementById("coverInput").value),
         suggestedBy: document.getElementById("authorInput").value.trim() || (isMod ? "модерация" : "зритель"),
-        tag: document.getElementById("tagInput").value.trim(),
         note: document.getElementById("noteInput").value.trim()
       };
 
