@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nunno4ka — Видосы и Шоу</title>
+  <style>
+    :root {
+      --bg: #0b0506;
+      --bg-elevated: #14080a;
+      --card: #1b0b0e;
+      --card-hover: #240e12;
+      --red: #ff1e38;
+      --red-bright: #ff475c;
+      --red-dark: #8f0c1b;
+      --red-glow: rgba(255, 30, 56, 0.35);
+      --text: #fff5f6;
+      --muted: #b88c92;
+      --border: rgba(255, 56, 82, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(255, 24, 52, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(180, 10, 32, 0.22), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 70px;
+    }
+
+    /* Top bar with moderation button in top-right */
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(255, 30, 56, 0.18), rgba(20, 8, 10, 0.94));
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55), 0 0 30px rgba(255, 30, 56, 0.14);
+      margin-bottom: 22px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+
+    .logo-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, var(--red), var(--red-dark));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 0 24px var(--red-glow);
+      user-select: none;
+    }
+
+    h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; letter-spacing: -0.02em; }
+    h1 span { color: var(--red-bright); }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 2px; }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: #ffd6dc;
+    }
+
+    .role-pill.mod {
+      background: rgba(255, 30, 56, 0.25);
+      border-color: var(--red-bright);
+      color: #fff;
+    }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    button, .btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card);
+      transition: 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--card-hover);
+      border-color: var(--border);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red), #c80b22);
+      box-shadow: 0 6px 20px var(--red-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--red-bright), var(--red));
+    }
+
+    .btn-ghost {
+      background: rgba(255, 30, 56, 0.09);
+      border-color: var(--border);
+    }
+
+    .btn-mod {
+      background: rgba(255, 30, 56, 0.14);
+      border-color: rgba(255, 71, 92, 0.45);
+      color: #ffe4e8;
+    }
+
+    .btn-mod.active {
+      background: linear-gradient(135deg, #ff1e38, #9e0b1d);
+      border-color: #ff8593;
+      color: #fff;
+      box-shadow: 0 0 18px var(--red-glow);
+    }
+
+    .btn-approve {
+      background: rgba(56, 217, 150, 0.16);
+      border-color: rgba(56, 217, 150, 0.45);
+      color: #b7ffdf;
+    }
+
+    .btn-approve:hover {
+      background: rgba(56, 217, 150, 0.28);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+    }
+
+    .stat-value { font-size: 1.55rem; font-weight: 800; color: var(--red-bright); }
+    .stat-label { color: var(--muted); font-size: 0.85rem; }
+
+    .panel {
+      display: none;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel.open { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+
+    input, select {
+      width: 100%;
+      background: #0e0608;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--red-bright);
+      box-shadow: 0 0 0 3px rgba(255, 30, 56, 0.18);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-elevated);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .tab { background: transparent; border-radius: 10px; padding: 8px 13px; color: var(--muted); }
+    .tab.active { background: var(--red); color: #fff; box-shadow: 0 4px 14px var(--red-glow); }
+
+    .search-box { flex: 1; min-width: 220px; max-width: 340px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 71, 92, 0.55);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 30, 56, 0.16);
+    }
+
+    .card.picked {
+      border-color: #ff6b7c;
+      box-shadow: 0 0 0 3px rgba(255, 30, 56, 0.45), 0 16px 36px rgba(255, 30, 56, 0.3);
+    }
+
+    .card.watched { opacity: 0.72; }
+
+    .thumb-wrap {
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #2a090e, #120406);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: rgba(255, 110, 128, 0.7);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(8px);
+    }
+
+    .badge-type { background: rgba(255, 30, 56, 0.88); color: #fff; }
+    .badge-pending { background: rgba(180, 110, 0, 0.9); color: #fff7e0; }
+    .badge-queue { background: rgba(12, 5, 7, 0.82); border: 1px solid rgba(255,255,255,0.16); color: #ffd6dc; }
+    .badge-done { background: rgba(24, 120, 80, 0.9); color: #e9fff5; }
+
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+    .card-title { font-size: 1.05rem; font-weight: 700; }
+    .card-note { font-size: 0.88rem; color: var(--muted); flex: 1; }
+    .card-meta { font-size: 0.8rem; color: #e39aa3; }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 56, 82, 0.14);
+    }
+
+    .card-actions button, .card-actions a {
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 50px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .footer-tools {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #240b10;
+      border: 1px solid var(--red-bright);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+      font-size: 0.9rem;
+      z-index: 50;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <button class="btn-mod" id="modTopBtn">Модерация</button>
+    </div>
+
+    <header>
+      <div class="brand">
+        <div class="logo-badge">N4</div>
+        <div>
+          <h1><span>nunno4ka</span> смотрит</h1>
+          <p class="subtitle">Предложка зрителей и эфирный список видосов и шоу</p>
+          <div class="role-pill" id="roleBadge">Режим: Зритель</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-ghost" id="randomBtn">🎲 Выбрать случайное</button>
+        <button class="btn-primary" id="toggleSuggestBtn">+ Предложить видос / шоу</button>
+      </div>
+    </header>
+
+    <section class="panel" id="authPanel">
+      <h3>Вход в модерацию</h3>
+      <p class="subtitle" style="margin-top:4px;">Введите пароль для доступа к одобрению из «Предложенного» и редактированию списка.</p>
+      <div class="form-grid" style="align-items: end;">
+        <div>
+          <label for="modPassInput">Пароль модерации</label>
+          <input id="modPassInput" type="password" placeholder="Введите пароль" />
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="loginModBtn">Войти в редактирование</button>
+          <button type="button" id="logoutModBtn">Выйти</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="suggestPanel">
+      <h3 id="formHeading">Предложить видос или шоу</h3>
+      <form id="itemForm">
+        <div class="form-grid">
+          <div>
+            <label for="titleInput">Название *</label>
+            <input id="titleInput" type="text" placeholder="Например: Разбор странных шоу" required />
+          </div>
+          <div>
+            <label for="typeInput">Формат</label>
+            <select id="typeInput">
+              <option value="video">Видео</option>
+              <option value="show">Шоу</option>
+            </select>
+          </div>
+          <div>
+            <label for="urlInput">Ссылка (YouTube или другая)</label>
+            <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+          </div>
+          <div>
+            <label for="authorInput">От кого (ник)</label>
+            <input id="authorInput" type="text" placeholder="Например: aksen_aksen" />
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label for="tagInput">Тег / длительность</label>
+            <input id="tagInput" type="text" placeholder="например: угар, 30 мин" />
+          </div>
+          <div>
+            <label for="noteInput">Комментарий</label>
+            <input id="noteInput" type="text" placeholder="Почему стоит посмотреть..." />
+          </div>
+        </div>
+        <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="submit" class="btn-primary" id="submitFormBtn">Отправить в предложенное</button>
+          <button type="button" id="cancelFormBtn">Отмена</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-value" id="statApproved">0</div>
+        <div class="stat-label">В основном списке</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statPending">0</div>
+        <div class="stat-label">В предложенном</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statVideos">0</div>
+        <div class="stat-label">Видосов</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statShows">0</div>
+        <div class="stat-label">Шоу</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-filter="all">Всё одобренное</button>
+        <button class="tab" data-filter="video">Видосы</button>
+        <button class="tab" data-filter="show">Шоу</button>
+        <button class="tab" data-filter="pending">Предложенное</button>
+        <button class="tab" data-filter="watched">Просмотрено</button>
+      </div>
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="Поиск по названию, тегу или нику..." />
+      </div>
+    </div>
+
+    <main class="grid" id="cardsGrid"></main>
+
+    <div class="footer-tools" id="modFooter" style="display: none;">
+      <span>Режим модерации активен: можно сохранить обновлённый JSON для репозитория GitHub.</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="exportBtn">⬇️ Скачать JSON</button>
+        <button id="resetBtn">↺ Сбросить к базовому списку</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "nunno4ka_watch_hub_v3";
+    const MOD_SESSION_KEY = "nunno4ka_mod_active_v3";
+    const MOD_PASSWORD = "45144.SMOTRIM_nunno4ka";
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "1",
+        title: "Разбираем самые странные шоу из интернета",
+        type: "show",
+        url: "https://www.youtube.com",
+        tag: "вечерний вайб",
+        note: "Отлично зайдёт под болталку с чатом.",
+        suggestedBy: "aksen_aksen",
+        status: "approved",
+        watched: false
+      },
+      {
+        id: "2",
+        title: "Безумный челлендж, который пошёл не по плану",
+        type: "video",
+        url: "https://www.youtube.com",
+        tag: "угар • 18 мин",
+        note: "Динамичный монтаж.",
+        suggestedBy: "mod",
+        status: "approved",
+        watched: false
+      },
+      {
+        id: "3",
+        title: "Кандидат на разбор от зрителя",
+        type: "show",
+        url: "https://www.youtube.com",
+        tag: "шоу • 40 мин",
+        note: "Ждёт проверки модератором или автором.",
+        suggestedBy: "viewer_42",
+        status: "pending",
+        watched: false
+      }
+    ];
+
+    let items = loadItems();
+    let isMod = sessionStorage.getItem(MOD_SESSION_KEY) === "1";
+    let currentFilter = "all";
+    let searchQuery = "";
+    let pickedId = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [...DEFAULT_ITEMS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_ITEMS];
+      } catch {
+        return [...DEFAULT_ITEMS];
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+        /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = url.match(re);
+        if (m) return m[1];
+      }
+      return null;
+    }
+
+    function getThumbnail(item) {
+      const ytId = extractYouTubeId(item.url);
+      return ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : null;
+    }
+
+    function escapeHtml(str = "") {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function updateModUI() {
+      const badge = document.getElementById("roleBadge");
+      const topBtn = document.getElementById("modTopBtn");
+      const footer = document.getElementById("modFooter");
+      const formHeading = document.getElementById("formHeading");
+      const submitBtn = document.getElementById("submitFormBtn");
+
+      if (isMod) {
+        badge.textContent = "Режим: Модерация / Редактирование";
+        badge.classList.add("mod");
+        topBtn.textContent = "Модерация • ВКЛ";
+        topBtn.classList.add("active");
+        footer.style.display = "flex";
+        formHeading.textContent = "Добавить видос или шоу сразу в список";
+        submitBtn.textContent = "Добавить в список";
+      } else {
+        badge.textContent = "Режим: Зритель";
+        badge.classList.remove("mod");
+        topBtn.textContent = "Модерация";
+        topBtn.classList.remove("active");
+        footer.style.display = "none";
+        formHeading.textContent = "Предложить видос или шоу";
+        submitBtn.textContent = "Отправить в предложенное";
+      }
+    }
+
+    function updateStats() {
+      const approved = items.filter(i => i.status === "approved");
+      document.getElementById("statApproved").textContent = approved.length;
+      document.getElementById("statPending").textContent = items.filter(i => i.status === "pending").length;
+      document.getElementById("statVideos").textContent = approved.filter(i => i.type === "video").length;
+      document.getElementById("statShows").textContent = approved.filter(i => i.type === "show").length;
+    }
+
+    function getFilteredItems() {
+      return items.filter(item => {
+        if (currentFilter === "pending") {
+          if (item.status !== "pending") return false;
+        } else {
+          if (item.status !== "approved") return false;
+          if (currentFilter === "video" && item.type !== "video") return false;
+          if (currentFilter === "show" && item.type !== "show") return false;
+          if (currentFilter === "watched" && !item.watched) return false;
+        }
+
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase();
+          const hay = `${item.title} ${item.tag || ""} ${item.note || ""} ${item.suggestedBy || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      updateModUI();
+      updateStats();
+
+      const grid = document.getElementById("cardsGrid");
+      const filtered = getFilteredItems();
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">Здесь пока пусто. Загляни в другие вкладки или предложи свой вариант!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const thumb = getThumbnail(item);
+        const typeLabel = item.type === "show" ? "Шоу" : "Видео";
+        const safeUrl = item.url && /^https?:\/\//i.test(item.url) ? item.url : null;
+
+        let statusBadge = `<span class="badge badge-queue">В очереди</span>`;
+        if (item.status === "pending") {
+          statusBadge = `<span class="badge badge-pending">Предложено</span>`;
+        } else if (item.watched) {
+          statusBadge = `<span class="badge badge-done">Просмотрено</span>`;
+        }
+
+        let modButtons = "";
+        if (isMod) {
+          if (item.status === "pending") {
+            modButtons += `
+              <button class="btn-approve" onclick="approveItem('${item.id}', 'video')">✓ В видосы</button>
+              <button class="btn-approve" onclick="approveItem('${item.id}', 'show')">✓ В шоу</button>
+            `;
+          } else {
+            modButtons += `
+              <button onclick="toggleWatched('${item.id}')">${item.watched ? "↩ В очередь" : "✓ Готово"}</button>
+              <button onclick="moveTop('${item.id}')">↑ Вверх</button>
+            `;
+          }
+          modButtons += `<button onclick="deleteItem('${item.id}')" title="Удалить">✕</button>`;
+        }
+
+        return `
+          <article class="card ${item.watched ? "watched" : ""} ${item.id === pickedId ? "picked" : ""}" data-id="${item.id}">
+            <div class="thumb-wrap">
+              ${
+                thumb
+                  ? `<img src="${thumb}" alt="${escapeHtml(item.title)}" loading="lazy" />`
+                  : `<div class="thumb-placeholder">NUNNO4KA • ${typeLabel.toUpperCase()}</div>`
+              }
+              <div class="badges">
+                <span class="badge badge-type">${typeLabel}</span>
+                ${statusBadge}
+              </div>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              <div class="card-meta">
+                ${item.tag ? `# ${escapeHtml(item.tag)}` : ""}
+                ${item.suggestedBy ? `${item.tag ? " • " : ""}от ${escapeHtml(item.suggestedBy)}` : ""}
+              </div>
+              <p class="card-note">${escapeHtml(item.note || "")}</p>
+              <div class="card-actions">
+                ${safeUrl ? `<a class="btn btn-primary" href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">▶ Открыть</a>` : ""}
+                ${modButtons}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.approveItem = function(id, chosenType) {
+      if (!isMod) return showToast("Нужен вход в модерацию");
+      items = items.map(i => i.id === id ? { ...i, status: "approved", type: chosenType || i.type } : i);
+      saveItems();
+      render();
+      showToast("Одобрено и добавлено в список");
+    };
+
+    window.toggleWatched = function(id) {
+      if (!isMod) return showToast("Нужен вход в модерацию");
+      items = items.map(i => i.id === id ? { ...i, watched: !i.watched } : i);
+      saveItems();
+      render();
+    };
+
+    window.moveTop = function(id) {
+      if (!isMod) return showToast("Нужен вход в модерацию");
+      const idx = items.findIndex(i => i.id === id);
+      if (idx > 0) {
+        const [found] = items.splice(idx, 1);
+        items.unshift(found);
+        saveItems();
+        render();
+      }
+    };
+
+    window.deleteItem = function(id) {
+      if (!isMod) return showToast("Нужен вход в модерацию");
+      items = items.filter(i => i.id !== id);
+      if (pickedId === id) pickedId = null;
+      saveItems();
+      render();
+      showToast("Удалено");
+    };
+
+    const authPanel = document.getElementById("authPanel");
+    const suggestPanel = document.getElementById("suggestPanel");
+
+    document.getElementById("modTopBtn").addEventListener("click", () => {
+      authPanel.classList.toggle("open");
+      suggestPanel.classList.remove("open");
+      if (authPanel.classList.contains("open")) {
+        document.getElementById("modPassInput").focus();
+      }
+    });
+
+    document.getElementById("loginModBtn").addEventListener("click", () => {
+      const pass = document.getElementById("modPassInput").value.trim();
+      if (pass === MOD_PASSWORD) {
+        isMod = true;
+        sessionStorage.setItem(MOD_SESSION_KEY, "1");
+        document.getElementById("modPassInput").value = "";
+        authPanel.classList.remove("open");
+        render();
+        showToast("Доступ к редактированию открыт");
+      } else {
+        showToast("Неверный пароль");
+      }
+    });
+
+    document.getElementById("modPassInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("loginModBtn").click();
+      }
+    });
+
+    document.getElementById("logoutModBtn").addEventListener("click", () => {
+      isMod = false;
+      sessionStorage.removeItem(MOD_SESSION_KEY);
+      authPanel.classList.remove("open");
+      render();
+      showToast("Вышли из режима модерации");
+    });
+
+    document.getElementById("toggleSuggestBtn").addEventListener("click", () => {
+      suggestPanel.classList.toggle("open");
+      authPanel.classList.remove("open");
+      if (suggestPanel.classList.contains("open")) {
+        document.getElementById("titleInput").focus();
+      }
+    });
+
+    document.getElementById("cancelFormBtn").addEventListener("click", () => {
+      suggestPanel.classList.remove("open");
+    });
+
+    document.getElementById("itemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("titleInput").value.trim();
+      if (!title) return;
+
+      const newItem = {
+        id: String(Date.now()),
+        title,
+        type: document.getElementById("typeInput").value,
+        url: document.getElementById("urlInput").value.trim(),
+        suggestedBy: document.getElementById("authorInput").value.trim() || (isMod ? "модерация" : "зритель"),
+        tag: document.getElementById("tagInput").value.trim(),
+        note: document.getElementById("noteInput").value.trim(),
+        status: isMod ? "approved" : "pending",
+        watched: false
+      };
+
+      items.unshift(newItem);
+      saveItems();
+      e.target.reset();
+      suggestPanel.classList.remove("open");
+      render();
+      showToast(isMod ? "Добавлено в список" : "Отправлено в «Предложенное»");
+    });
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.getElementById("randomBtn").addEventListener("click", () => {
+      const approved = items.filter(i => i.status === "approved");
+      const unwatched = approved.filter(i => !i.watched);
+      const pool = unwatched.length ? unwatched : approved;
+      if (!pool.length) return showToast("В одобренном списке пока ничего нет");
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      pickedId = chosen.id;
+      if (currentFilter === "pending") {
+        currentFilter = "all";
+        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.filter === "all"));
+      }
+      render();
+      const el = document.querySelector(`.card[data-id="${chosen.id}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (!isMod) return;
+      const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nunno4ka-watch-data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!isMod) return;
+      items = [...DEFAULT_ITEMS];
+      pickedId = null;
+      saveItems();
+      render();
+      showToast("Список сброшен к базовому");
+    });
+
+    render();
+  </script>
+</body>
+</html>
