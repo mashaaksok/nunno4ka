@@ -3,30 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Предложения видео и шоу</title>
+  <title>Список предложений — Видео и Шоу</title>
   <style>
     :root {
-      --bg: #0f0f14;
-      --surface: #181820;
-      --surface-elevated: #20202b;
-      --input-bg: #121218;
-      --border: #2b2b38;
+      --bg: #0e0e13;
+      --surface: #171720;
+      --surface-2: #111118;
+      --surface-hover: #21212e;
+      --border: #2a2a38;
       --border-focus: #7c6cf0;
       --text: #f5f5fa;
-      --text-muted: #9b9cb0;
+      --muted: #9b9cb0;
       --accent: #7c6cf0;
       --accent-hover: #6958e0;
       --danger: #e55363;
-      --danger-soft: rgba(229, 83, 99, 0.14);
+      --danger-bg: rgba(229, 83, 99, 0.14);
       --ok: #38c172;
-      --ok-soft: rgba(56, 193, 114, 0.14);
+      --ok-bg: rgba(56, 193, 114, 0.14);
       --warn: #eab308;
-      --warn-soft: rgba(234, 179, 8, 0.14);
+      --warn-bg: rgba(234, 179, 8, 0.14);
       --info: #60a5fa;
-      --info-soft: rgba(96, 165, 250, 0.14);
+      --info-bg: rgba(96, 165, 250, 0.14);
       --radius: 14px;
       --radius-sm: 10px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
     * {
@@ -40,15 +39,113 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    .page {
-      max-width: 820px;
+    /* Шапка сайта */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(14, 14, 19, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 24px 16px 64px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Основной контейнер страницы */
+    .site-main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
       display: grid;
       gap: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
@@ -56,101 +153,65 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
-      box-shadow: var(--shadow);
     }
 
-    .card-top {
+    .card-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
-      letter-spacing: -0.01em;
     }
 
     h2 {
       margin: 0;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
     }
 
-    .subtitle {
-      margin-top: 4px;
+    .muted {
+      color: var(--muted);
       font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .role-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 14px 18px;
-    }
-
-    .role-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .role-current {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .btn-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin-top: 3px;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 16px;
+      gap: 6px;
+      margin-bottom: 15px;
     }
 
     label {
       font-size: 14px;
       font-weight: 600;
-      color: #e2e3ef;
+      color: #e4e5f0;
     }
 
     select,
     input[type="url"],
     input[type="text"] {
       width: 100%;
-      background: var(--input-bg);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      padding: 11px 13px;
       font-size: 14px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-
-    select:hover:not(:disabled),
-    input:hover:not(:disabled) {
-      border-color: #3c3c4f;
     }
 
     select:focus,
     input:focus {
       outline: none;
       border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px rgba(124, 108, 240, 0.22);
+      box-shadow: 0 0 0 3px rgba(124, 108, 240, 0.2);
     }
 
     select:disabled,
@@ -162,26 +223,18 @@
     button {
       appearance: none;
       background: var(--accent);
-      color: #ffffff;
+      color: #fff;
       border: 1px solid transparent;
       border-radius: var(--radius-sm);
-      padding: 11px 18px;
+      padding: 10px 16px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
     }
 
     button:hover:not(:disabled) {
       background: var(--accent-hover);
-    }
-
-    button:active:not(:disabled) {
-      transform: translateY(1px);
     }
 
     button:disabled {
@@ -189,60 +242,45 @@
       cursor: not-allowed;
     }
 
-    button.ghost {
-      background: var(--surface-elevated);
+    button.secondary {
+      background: var(--surface-2);
       color: var(--text);
       border-color: var(--border);
     }
 
-    button.ghost:hover:not(:disabled) {
-      background: #282836;
-      border-color: #3b3b4e;
+    button.secondary:hover:not(:disabled) {
+      background: var(--surface-hover);
     }
 
-    button.role-active {
+    button.active-role {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
+      color: #fff;
     }
 
-    button.danger-outline {
+    button.danger-sm {
       background: transparent;
       color: #ff8f9b;
       border-color: rgba(229, 83, 99, 0.35);
-      padding: 8px 12px;
-      font-size: 13px;
-    }
-
-    button.danger-outline:hover:not(:disabled) {
-      background: var(--danger-soft);
-      border-color: rgba(229, 83, 99, 0.6);
-    }
-
-    button.remove-item-btn {
-      background: transparent;
-      color: #ff8f9b;
-      border-color: rgba(229, 83, 99, 0.28);
       padding: 6px 10px;
       font-size: 12px;
       flex-shrink: 0;
     }
 
-    button.remove-item-btn:hover:not(:disabled) {
-      background: var(--danger-soft);
+    button.danger-sm:hover:not(:disabled) {
+      background: var(--danger-bg);
     }
 
-    .form-actions {
+    .btn-row {
       display: flex;
-      align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-top: 4px;
+      align-items: center;
     }
 
     .status {
       margin-top: 14px;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: var(--radius-sm);
       font-size: 13px;
       display: none;
@@ -254,378 +292,406 @@
     }
 
     .status.info {
-      background: var(--info-soft);
+      background: var(--info-bg);
       border: 1px solid rgba(96, 165, 250, 0.35);
-      color: #9bc5ff;
+      color: #9ec8ff;
     }
 
     .status.ok {
-      background: var(--ok-soft);
+      background: var(--ok-bg);
       border: 1px solid rgba(56, 193, 114, 0.35);
-      color: #7ee5a9;
+      color: #80e6aa;
     }
 
     .status.warn {
-      background: var(--warn-soft);
+      background: var(--warn-bg);
       border: 1px solid rgba(234, 179, 8, 0.35);
       color: #f8d66d;
     }
 
     .status.error {
-      background: var(--danger-soft);
+      background: var(--danger-bg);
       border: 1px solid rgba(229, 83, 99, 0.38);
       color: #ffa3ad;
+    }
+
+    .info-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .info-box strong {
+      color: var(--text);
     }
 
     .hidden {
       display: none !important;
     }
 
-    .filters {
+    .toolbar {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .filters input,
-    .filters select {
-      flex: 1 1 200px;
+    .toolbar input,
+    .toolbar select {
+      flex: 1 1 180px;
       padding: 9px 12px;
       font-size: 13px;
     }
 
-    .suggestions-list {
+    .list {
       display: grid;
       gap: 10px;
     }
 
-    .suggestion-card {
-      background: var(--input-bg);
+    .item {
+      background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 13px 15px;
+      padding: 12px 14px;
       display: flex;
-      align-items: flex-start;
       justify-content: space-between;
+      align-items: flex-start;
       gap: 12px;
-      transition: border-color 0.15s ease, background-color 0.2s ease;
     }
 
-    .suggestion-card.flash-new {
-      border-color: rgba(124, 108, 240, 0.85);
+    .item.highlight {
+      border-color: var(--accent);
       background: rgba(124, 108, 240, 0.08);
     }
 
-    .suggestion-body {
+    .item-main {
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
-    .suggestion-head {
+    .item-top {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .cat-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
-      border-radius: 999px;
+    .badge {
       font-size: 12px;
       font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
       background: rgba(124, 108, 240, 0.18);
-      color: #c6bfff;
+      color: #c5beff;
       border: 1px solid rgba(124, 108, 240, 0.35);
     }
 
-    .suggestion-title {
+    .item-title {
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
       word-break: break-word;
     }
 
-    .suggestion-url {
+    .item-link {
       font-size: 12px;
-      color: #8eb6ff;
+      color: #8fb6ff;
       text-decoration: none;
       word-break: break-all;
     }
 
-    .suggestion-url:hover {
+    .item-link:hover {
       text-decoration: underline;
     }
 
-    .suggestion-meta {
+    .item-meta {
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
-    .empty-box {
-      padding: 22px 16px;
+    .empty {
+      padding: 20px;
       text-align: center;
       border: 1px dashed var(--border);
       border-radius: var(--radius-sm);
-      color: var(--text-muted);
-      font-size: 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <!-- Переключатель роли для теста: в проде подставляй реальную роль с сервера/авторизации -->
-    <section class="card role-strip" aria-label="Роль пользователя">
-      <div class="role-meta">
-        <span class="subtitle">Текущая роль (зрители не видят плашку «Предложенные»):</span>
-        <span class="role-current" id="role-display">Зритель</span>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Предложка</span>
       </div>
-      <div class="btn-group">
-        <button type="button" class="ghost role-active" id="btn-role-viewer">Зритель</button>
-        <button type="button" class="ghost" id="btn-role-mod">Модератор</button>
+
+      <nav class="nav-links" aria-label="Навигация">
+        <button type="button" class="nav-btn active" id="nav-suggest">Предложить</button>
+        <button type="button" class="nav-btn hidden" id="nav-suggested">Предложенные</button>
+      </nav>
+
+      <div class="role-pill">
+        <span>Роль:</span>
+        <strong id="header-role">Зритель</strong>
+      </div>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <!-- Быстрый переключатель роли для проверки прав (в проде замените на реальную роль пользователя) -->
+    <section class="card" aria-label="Переключение роли">
+      <div class="card-head" style="margin-bottom: 0;">
+        <div>
+          <h2>Режим доступа</h2>
+          <div class="muted">Зрители не видят плашку «Предложенные» — она открыта только модерации</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="secondary active-role" id="btn-viewer">Зритель</button>
+          <button type="button" class="secondary" id="btn-moderator">Модератор</button>
+        </div>
       </div>
     </section>
 
-    <!-- Основная форма: категории «Видео» и «Шоу» + ссылка на YouTube -->
-    <main class="card" aria-labelledby="main-heading">
-      <div class="card-top">
+    <div class="grid-2">
+      <!-- Форма предложения -->
+      <section class="card" id="section-suggest" aria-labelledby="form-h1">
+        <div class="card-head">
+          <div>
+            <h1 id="form-h1">Предложить в список</h1>
+            <div class="muted">Выберите категорию и вставьте ссылку на YouTube</div>
+          </div>
+        </div>
+
+        <form id="suggest-form" novalidate>
+          <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+              <option value="Видео">Видео</option>
+              <option value="Шоу">Шоу</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="yt-url">Ссылка на YouTube</label>
+            <input
+              id="yt-url"
+              name="ytUrl"
+              type="url"
+              inputmode="url"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="https://www.youtube.com/watch?v=... или https://youtu.be/..."
+              required
+            />
+          </div>
+
+          <!-- Поля «Название» и «Своя обложка» удалены -->
+
+          <div class="btn-row">
+            <button type="submit" id="submit-btn">Отправить</button>
+            <button type="button" class="secondary" id="clear-btn">Очистить</button>
+          </div>
+
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <!-- Справка по правилам отправки -->
+      <aside class="card" aria-label="Правила отправки">
+        <h2>Как это работает</h2>
+        <div class="muted" style="margin-bottom: 12px;">Коротко о том, что происходит при отправке</div>
+        <div class="info-box">
+          <div><strong>1. Категории:</strong> «Видео» или «Шоу» — выбираются перед отправкой.</div>
+          <div><strong>2. Название:</strong> берётся автоматически по ссылке на YouTube.</div>
+          <div><strong>3. Приватность:</strong> зрители не видят список «Предложенные».</div>
+          <div><strong>4. Модерация:</strong> новые ссылки быстро прилетают в панель модераторов.</div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Плашка «Предложенные»: скрыта для зрителей, видна только модерации -->
+    <section class="card hidden" id="section-suggested" aria-labelledby="suggested-h2">
+      <div class="card-head">
         <div>
-          <h1 id="main-heading">Предложить в список</h1>
-          <div class="subtitle">Вставь ссылку на YouTube — название подставится автоматически</div>
+          <h2 id="suggested-h2">Предложенные (<span id="suggested-count">0</span>)</h2>
+          <div class="muted">Видно только модераторам</div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="secondary" id="copy-btn">Копировать список</button>
+          <button type="button" class="danger-sm" id="clear-all-btn">Очистить всё</button>
         </div>
       </div>
 
-      <form id="suggestion-form" novalidate>
-        <div class="field">
-          <label for="category-input">Категория</label>
-          <select id="category-input" name="category">
-            <option value="Видео">Видео</option>
-            <option value="Шоу">Шоу</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="youtube-input">Ссылка на YouTube</label>
-          <input
-            id="youtube-input"
-            name="youtubeUrl"
-            type="url"
-            inputmode="url"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="https://www.youtube.com/watch?v=... или https://youtu.be/..."
-            required
-          />
-        </div>
-
-        <!-- Поля «Название» и «Своя обложка» полностью удалены -->
-
-        <div class="form-actions">
-          <button type="submit" id="submit-btn">Отправить</button>
-          <button type="button" class="ghost" id="reset-btn">Очистить</button>
-        </div>
-
-        <div id="status-box" class="status" role="status" aria-live="polite"></div>
-      </form>
-    </main>
-
-    <!-- Плашка «Предложенные»: скрыта для всех, кто не входит в модерацию -->
-    <section id="mod-panel" class="card hidden" aria-labelledby="mod-heading">
-      <div class="card-top">
-        <div>
-          <h2 id="mod-heading">Предложенные (<span id="mod-count">0</span>)</h2>
-          <div class="subtitle">Обновляется в реальном времени для модераторов</div>
-        </div>
-        <div class="btn-group">
-          <button type="button" class="ghost" id="copy-list-btn">Скопировать список</button>
-          <button type="button" class="danger-outline" id="clear-list-btn">Очистить список</button>
-        </div>
-      </div>
-
-      <div class="filters">
-        <input
-          id="search-input"
-          type="text"
-          placeholder="Поиск по названию или ID видео..."
-          autocomplete="off"
-        />
-        <select id="category-filter">
+      <div class="toolbar">
+        <input id="search-box" type="text" placeholder="Поиск по названию или ID..." autocomplete="off" />
+        <select id="filter-cat">
           <option value="ALL">Все категории</option>
           <option value="Видео">Видео</option>
           <option value="Шоу">Шоу</option>
         </select>
       </div>
 
-      <div id="suggestions-container" class="suggestions-list"></div>
+      <div id="suggested-list" class="list"></div>
     </section>
-  </div>
+  </main>
+
+  <footer class="site-footer">
+    Список предложений · Категории: Видео и Шоу
+  </footer>
 
   <script>
     (() => {
       'use strict';
 
-      // Настройки хранения и мгновенной синхронизации
-      const STORAGE_ITEMS_KEY = 'mod_yt_suggestions_items_v3';
-      const STORAGE_ROLE_KEY = 'mod_yt_suggestions_role_v3';
-      const BROADCAST_CHANNEL_NAME = 'mod_yt_suggestions_channel_v3';
-      const WS_ENDPOINT = ''; // При наличии WebSocket-сервера укажи сюда 'wss://...'
-      const REQUEST_TIMEOUT_MS = 6500;
-      const ALLOWED_CATEGORIES = new Set(['Видео', 'Шоу']);
+      const ITEMS_KEY = 'predlozhka_yt_items_v1';
+      const ROLE_KEY = 'predlozhka_yt_role_v1';
+      const CHANNEL_NAME = 'predlozhka_yt_live_v1';
+      const WS_URL = ''; // При наличии WebSocket-сервера укажи 'wss://...'
+      const TIMEOUT_MS = 6500;
+      const CATEGORIES = new Set(['Видео', 'Шоу']);
 
-      // Временное хранилище в памяти на случай, если localStorage недоступен
-      const memoryFallback = {
-        role: 'viewer',
-        items: []
-      };
+      const fallbackStore = { role: 'viewer', items: [] };
 
       const state = {
-        isModerator: readInitialRole(),
-        items: readInitialItems(),
-        searchQuery: '',
+        isModerator: loadRole(),
+        items: loadItems(),
+        search: '',
         categoryFilter: 'ALL',
-        submitting: false,
-        highlightedIds: new Set()
+        busy: false,
+        freshIds: new Set()
       };
 
-      const dom = {
-        roleDisplay: document.getElementById('role-display'),
-        btnRoleViewer: document.getElementById('btn-role-viewer'),
-        btnRoleMod: document.getElementById('btn-role-mod'),
-        form: document.getElementById('suggestion-form'),
-        categoryInput: document.getElementById('category-input'),
-        youtubeInput: document.getElementById('youtube-input'),
+      const el = {
+        headerRole: document.getElementById('header-role'),
+        navSuggest: document.getElementById('nav-suggest'),
+        navSuggested: document.getElementById('nav-suggested'),
+        btnViewer: document.getElementById('btn-viewer'),
+        btnModerator: document.getElementById('btn-moderator'),
+        sectionSuggest: document.getElementById('section-suggest'),
+        sectionSuggested: document.getElementById('section-suggested'),
+        form: document.getElementById('suggest-form'),
+        category: document.getElementById('category'),
+        ytUrl: document.getElementById('yt-url'),
         submitBtn: document.getElementById('submit-btn'),
-        resetBtn: document.getElementById('reset-btn'),
-        statusBox: document.getElementById('status-box'),
-        modPanel: document.getElementById('mod-panel'),
-        modCount: document.getElementById('mod-count'),
-        suggestionsContainer: document.getElementById('suggestions-container'),
-        searchInput: document.getElementById('search-input'),
-        categoryFilter: document.getElementById('category-filter'),
-        copyListBtn: document.getElementById('copy-list-btn'),
-        clearListBtn: document.getElementById('clear-list-btn')
+        clearBtn: document.getElementById('clear-btn'),
+        status: document.getElementById('status'),
+        suggestedCount: document.getElementById('suggested-count'),
+        suggestedList: document.getElementById('suggested-list'),
+        searchBox: document.getElementById('search-box'),
+        filterCat: document.getElementById('filter-cat'),
+        copyBtn: document.getElementById('copy-btn'),
+        clearAllBtn: document.getElementById('clear-all-btn')
       };
 
-      const channel = ('BroadcastChannel' in window)
-        ? new BroadcastChannel(BROADCAST_CHANNEL_NAME)
-        : null;
+      const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+      let socket = null;
+      let reconnectTimer = null;
+      let statusTimer = null;
 
-      let ws = null;
-      let wsReconnectTimer = null;
-      let statusHideTimer = null;
-
-      function readInitialRole() {
+      function loadRole() {
         try {
-          const val = localStorage.getItem(STORAGE_ROLE_KEY);
-          if (val === 'moderator' || val === 'viewer') {
-            return val === 'moderator';
-          }
-        } catch {
-          // Игнорируем ошибку доступа к localStorage
-        }
-        return memoryFallback.role === 'moderator';
+          const saved = localStorage.getItem(ROLE_KEY);
+          if (saved === 'moderator' || saved === 'viewer') return saved === 'moderator';
+        } catch {}
+        return fallbackStore.role === 'moderator';
       }
 
-      function persistRole(isMod) {
-        memoryFallback.role = isMod ? 'moderator' : 'viewer';
+      function saveRole(isMod) {
+        fallbackStore.role = isMod ? 'moderator' : 'viewer';
         try {
-          localStorage.setItem(STORAGE_ROLE_KEY, isMod ? 'moderator' : 'viewer');
-        } catch {
-          // Работаем через memoryFallback
-        }
+          localStorage.setItem(ROLE_KEY, isMod ? 'moderator' : 'viewer');
+        } catch {}
       }
 
-      function sanitizeItem(raw) {
+      function normalizeItem(raw) {
         if (!raw || typeof raw !== 'object') return null;
-        if (typeof raw.videoId !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(raw.videoId)) {
-          return null;
-        }
-        const category = ALLOWED_CATEGORIES.has(raw.category) ? raw.category : 'Видео';
-        const canonicalUrl = `https://www.youtube.com/watch?v=${raw.videoId}`;
+        if (typeof raw.videoId !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(raw.videoId)) return null;
+
+        const category = CATEGORIES.has(raw.category) ? raw.category : 'Видео';
+        const url = `https://www.youtube.com/watch?v=${raw.videoId}`;
         const title = (typeof raw.title === 'string' && raw.title.trim())
           ? raw.title.trim()
           : `YouTube-видео (${raw.videoId})`;
         const id = (typeof raw.id === 'string' && raw.id.trim())
           ? raw.id.trim()
-          : `${raw.videoId}-${Date.now()}`;
+          : `${raw.videoId}_${Date.now()}`;
         const createdAt = (typeof raw.createdAt === 'string' && raw.createdAt.trim())
           ? raw.createdAt
           : new Date().toISOString();
 
-        return { id, category, videoId: raw.videoId, url: canonicalUrl, title, createdAt };
+        return { id, category, videoId: raw.videoId, url, title, createdAt };
       }
 
-      function readInitialItems() {
+      function loadItems() {
         try {
-          const rawStr = localStorage.getItem(STORAGE_ITEMS_KEY);
-          if (rawStr) {
-            const arr = JSON.parse(rawStr);
+          const raw = localStorage.getItem(ITEMS_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
             if (Array.isArray(arr)) {
-              const cleaned = [];
-              const seenIds = new Set();
+              const unique = [];
+              const seen = new Set();
               for (const entry of arr) {
-                const valid = sanitizeItem(entry);
-                if (valid && !seenIds.has(valid.videoId)) {
-                  seenIds.add(valid.videoId);
-                  cleaned.push(valid);
+                const clean = normalizeItem(entry);
+                if (clean && !seen.has(clean.videoId)) {
+                  seen.add(clean.videoId);
+                  unique.push(clean);
                 }
               }
-              memoryFallback.items = cleaned;
-              return cleaned;
+              fallbackStore.items = unique;
+              return unique;
             }
           }
-        } catch {
-          // При битом JSON или закрытом хранилище не падаем
-        }
-        return [...memoryFallback.items];
+        } catch {}
+        return [...fallbackStore.items];
       }
 
-      function persistItems(items) {
-        memoryFallback.items = [...items];
+      function saveItems(items) {
+        fallbackStore.items = [...items];
         try {
-          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
-        } catch {
-          // Если квота исчерпана — сохраняем хотя бы в памяти
+          localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+        } catch {}
+      }
+
+      function showStatus(msg, type = 'info', autoHide = 0) {
+        window.clearTimeout(statusTimer);
+        el.status.textContent = msg;
+        el.status.className = `status show ${type}`;
+        if (autoHide > 0) {
+          statusTimer = window.setTimeout(hideStatus, autoHide);
         }
       }
 
-      function setStatus(message, kind = 'info', autoHideMs = 0) {
-        window.clearTimeout(statusHideTimer);
-        dom.statusBox.textContent = message;
-        dom.statusBox.className = `status show ${kind}`;
-
-        if (autoHideMs > 0) {
-          statusHideTimer = window.setTimeout(() => {
-            clearStatus();
-          }, autoHideMs);
-        }
+      function hideStatus() {
+        window.clearTimeout(statusTimer);
+        el.status.textContent = '';
+        el.status.className = 'status';
       }
 
-      function clearStatus() {
-        window.clearTimeout(statusHideTimer);
-        dom.statusBox.textContent = '';
-        dom.statusBox.className = 'status';
-      }
-
-      /**
-       * Разбирает ссылку на YouTube любого популярного вида и достаёт 11-символьный videoId.
-       */
-      function extractYouTubeData(rawInput) {
+      function parseYouTube(rawInput) {
         if (typeof rawInput !== 'string') return null;
-        let normalized = rawInput.trim();
-        if (!normalized) return null;
-
-        if (!/^https?:\/\//i.test(normalized)) {
-          normalized = `https://${normalized}`;
-        }
+        let candidate = rawInput.trim();
+        if (!candidate) return null;
+        if (!/^https?:\/\//i.test(candidate)) candidate = `https://${candidate}`;
 
         let parsed;
         try {
-          parsed = new URL(normalized);
+          parsed = new URL(candidate);
         } catch {
           return null;
         }
@@ -634,25 +700,20 @@
         let videoId = '';
 
         if (host === 'youtu.be') {
-          const segments = parsed.pathname.split('/').filter(Boolean);
-          videoId = segments[0] || '';
+          videoId = parsed.pathname.split('/').filter(Boolean)[0] || '';
         } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
           if (parsed.pathname === '/watch') {
             videoId = parsed.searchParams.get('v') || '';
           } else {
-            const pathMatch = parsed.pathname.match(/^\/(shorts|embed|v|live)\/([^/?#]+)/i);
-            if (pathMatch) {
-              videoId = pathMatch[2];
-            }
+            const match = parsed.pathname.match(/^\/(shorts|embed|v|live)\/([^/?#]+)/i);
+            if (match) videoId = match[2];
           }
         } else {
           return null;
         }
 
         videoId = videoId.trim();
-        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
-          return null;
-        }
+        if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return null;
 
         return {
           videoId,
@@ -660,55 +721,39 @@
         };
       }
 
-      async function fetchJsonWithTimeout(url, timeoutMs = REQUEST_TIMEOUT_MS) {
+      async function fetchJson(url, timeout = TIMEOUT_MS) {
         const controller = new AbortController();
-        const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
-
+        const id = window.setTimeout(() => controller.abort(), timeout);
         try {
-          const res = await fetch(url, {
-            signal: controller.signal,
-            headers: { Accept: 'application/json' }
-          });
-          if (!res.ok) {
-            throw new Error(`HTTP_${res.status}`);
-          }
+          const res = await fetch(url, { signal: controller.signal, headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(`HTTP_${res.status}`);
           return await res.json();
         } finally {
-          window.clearTimeout(timeoutId);
+          window.clearTimeout(id);
         }
       }
 
-      /**
-       * Получает название видео через YouTube oEmbed, затем через noembed,
-       * а при сбое возвращает запасной вариант без падения формы.
-       */
-      async function fetchVideoTitle(canonicalUrl, videoId) {
-        const oembedEndpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`;
+      async function getYouTubeTitle(canonicalUrl, videoId) {
         try {
-          const data = await fetchJsonWithTimeout(oembedEndpoint);
-          if (data && typeof data.title === 'string' && data.title.trim()) {
-            return { title: data.title.trim(), ok: true };
+          const d1 = await fetchJson(`https://www.youtube.com/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`);
+          if (d1 && typeof d1.title === 'string' && d1.title.trim()) {
+            return { title: d1.title.trim(), ok: true };
           }
-        } catch {
-          // Пробуем резервный эндпоинт
-        }
+        } catch {}
 
-        const fallbackEndpoint = `https://noembed.com/embed?url=${encodeURIComponent(canonicalUrl)}`;
         try {
-          const data = await fetchJsonWithTimeout(fallbackEndpoint);
-          if (data && typeof data.title === 'string' && data.title.trim()) {
-            return { title: data.title.trim(), ok: true };
+          const d2 = await fetchJson(`https://noembed.com/embed?url=${encodeURIComponent(canonicalUrl)}`);
+          if (d2 && typeof d2.title === 'string' && d2.title.trim()) {
+            return { title: d2.title.trim(), ok: true };
           }
-        } catch {
-          // Не блокируем отправку при сетевой ошибке
-        }
+        } catch {}
 
         return { title: `YouTube-видео (${videoId})`, ok: false };
       }
 
-      function formatCreatedAt(isoStr) {
+      function formatTime(iso) {
         try {
-          const d = new Date(isoStr);
+          const d = new Date(iso);
           if (Number.isNaN(d.getTime())) return '';
           return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
         } catch {
@@ -716,358 +761,320 @@
         }
       }
 
-      function emitSyncEvent(type, payload) {
+      function sendEvent(type, payload) {
         const packet = { type, payload, ts: Date.now() };
         if (channel) {
-          try {
-            channel.postMessage(packet);
-          } catch {
-            // Игнорируем ошибку канала
-          }
+          try { channel.postMessage(packet); } catch {}
         }
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          try {
-            ws.send(JSON.stringify(packet));
-          } catch {
-            // Игнорируем ошибку отправки сокета
-          }
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          try { socket.send(JSON.stringify(packet)); } catch {}
         }
       }
 
-      function handleRemoteAdd(rawItem) {
-        const valid = sanitizeItem(rawItem);
-        if (!valid) return;
-
-        const exists = state.items.some((x) => x.videoId === valid.videoId);
-        if (!exists) {
-          state.items.unshift(valid);
-          persistItems(state.items);
-          state.highlightedIds.add(valid.id);
+      function onRemoteAdd(raw) {
+        const clean = normalizeItem(raw);
+        if (!clean) return;
+        if (!state.items.some((x) => x.videoId === clean.videoId)) {
+          state.items.unshift(clean);
+          saveItems(state.items);
+          state.freshIds.add(clean.id);
           window.setTimeout(() => {
-            state.highlightedIds.delete(valid.id);
-            if (state.isModerator) renderModPanel();
-          }, 2600);
+            state.freshIds.delete(clean.id);
+            if (state.isModerator) renderList();
+          }, 2500);
         }
-
-        if (state.isModerator) {
-          renderModPanel();
-        }
+        if (state.isModerator) renderList();
       }
 
-      function handleRemoteRemove(payload) {
-        if (!payload) return;
-        const targetId = typeof payload === 'string' ? payload : payload.id;
+      function onRemoteRemove(payload) {
+        const targetId = typeof payload === 'string' ? payload : payload && payload.id;
         if (!targetId) return;
-
-        const beforeLen = state.items.length;
+        const prev = state.items.length;
         state.items = state.items.filter((x) => x.id !== targetId);
-        if (state.items.length !== beforeLen) {
-          persistItems(state.items);
-          if (state.isModerator) renderModPanel();
+        if (state.items.length !== prev) {
+          saveItems(state.items);
+          if (state.isModerator) renderList();
         }
       }
 
-      function handleRemoteClear() {
+      function onRemoteClear() {
         state.items = [];
-        persistItems(state.items);
-        if (state.isModerator) renderModPanel();
+        saveItems(state.items);
+        if (state.isModerator) renderList();
       }
 
-      function setupRealtime() {
+      function initSync() {
         if (channel) {
-          channel.onmessage = (event) => {
-            const msg = event.data;
-            if (!msg || typeof msg.type !== 'string') return;
-            if (msg.type === 'ITEM_ADDED') {
-              handleRemoteAdd(msg.payload);
-            } else if (msg.type === 'ITEM_REMOVED') {
-              handleRemoteRemove(msg.payload);
-            } else if (msg.type === 'LIST_CLEARED') {
-              handleRemoteClear();
-            }
+          channel.onmessage = (ev) => {
+            const m = ev.data;
+            if (!m || !m.type) return;
+            if (m.type === 'ADD') onRemoteAdd(m.payload);
+            if (m.type === 'REMOVE') onRemoteRemove(m.payload);
+            if (m.type === 'CLEAR') onRemoteClear();
           };
         }
 
-        if (WS_ENDPOINT) {
-          connectWebSocket();
+        if (WS_URL) {
+          connectWs();
         }
 
-        // При возвращении на вкладку актуализируем данные из хранилища/сервера
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
-            state.items = readInitialItems();
-            if (state.isModerator) {
-              renderModPanel();
-            }
+            state.items = loadItems();
+            if (state.isModerator) renderList();
           }
         });
       }
 
-      function connectWebSocket() {
+      function connectWs() {
         try {
-          ws = new WebSocket(WS_ENDPOINT);
-          ws.onmessage = (event) => {
+          socket = new WebSocket(WS_URL);
+          socket.onmessage = (ev) => {
             try {
-              const msg = JSON.parse(event.data);
-              if (!msg || typeof msg.type !== 'string') return;
-              if (msg.type === 'ITEM_ADDED') {
-                handleRemoteAdd(msg.payload);
-              } else if (msg.type === 'ITEM_REMOVED') {
-                handleRemoteRemove(msg.payload);
-              } else if (msg.type === 'LIST_CLEARED') {
-                handleRemoteClear();
-              }
-            } catch {
-              // Игнорируем некорректное сообщение
-            }
+              const m = JSON.parse(ev.data);
+              if (!m || !m.type) return;
+              if (m.type === 'ADD') onRemoteAdd(m.payload);
+              if (m.type === 'REMOVE') onRemoteRemove(m.payload);
+              if (m.type === 'CLEAR') onRemoteClear();
+            } catch {}
           };
-          ws.onclose = () => {
-            window.clearTimeout(wsReconnectTimer);
-            wsReconnectTimer = window.setTimeout(connectWebSocket, 3000);
+          socket.onclose = () => {
+            window.clearTimeout(reconnectTimer);
+            reconnectTimer = window.setTimeout(connectWs, 3000);
           };
-        } catch {
-          // Переподключится автоматически
-        }
+        } catch {}
       }
 
-      function applyRoleVisibility() {
-        dom.roleDisplay.textContent = state.isModerator ? 'Модератор' : 'Зритель';
-        dom.btnRoleViewer.classList.toggle('role-active', !state.isModerator);
-        dom.btnRoleMod.classList.toggle('role-active', state.isModerator);
+      function syncRoleView() {
+        const isMod = state.isModerator;
+        el.headerRole.textContent = isMod ? 'Модератор' : 'Зритель';
+        el.btnViewer.classList.toggle('active-role', !isMod);
+        el.btnModerator.classList.toggle('active-role', isMod);
 
-        if (state.isModerator) {
-          dom.modPanel.classList.remove('hidden');
-          renderModPanel();
+        if (isMod) {
+          el.navSuggested.classList.remove('hidden');
+          el.sectionSuggested.classList.remove('hidden');
+          renderList();
         } else {
-          // Жёстко скрываем панель и удаляем карточки из DOM для зрителей
-          dom.modPanel.classList.add('hidden');
-          dom.suggestionsContainer.innerHTML = '';
-          dom.modCount.textContent = '0';
+          // Полностью скрываем плашку «Предложенные» для зрителей
+          el.navSuggested.classList.add('hidden');
+          el.sectionSuggested.classList.add('hidden');
+          el.suggestedList.innerHTML = '';
+          el.suggestedCount.textContent = '0';
         }
       }
 
-      function renderModPanel() {
+      function renderList() {
         if (!state.isModerator) {
-          dom.suggestionsContainer.innerHTML = '';
-          dom.modCount.textContent = '0';
+          el.suggestedList.innerHTML = '';
+          el.suggestedCount.textContent = '0';
           return;
         }
 
-        const q = state.searchQuery.trim().toLowerCase();
+        const q = state.search.trim().toLowerCase();
         const cat = state.categoryFilter;
 
-        const visibleItems = state.items.filter((item) => {
-          const catOk = cat === 'ALL' || item.category === cat;
-          const qOk =
-            !q ||
+        const filtered = state.items.filter((item) => {
+          const okCat = cat === 'ALL' || item.category === cat;
+          const okQ = !q ||
             item.title.toLowerCase().includes(q) ||
             item.videoId.toLowerCase().includes(q) ||
             item.category.toLowerCase().includes(q);
-          return catOk && qOk;
+          return okCat && okQ;
         });
 
-        dom.modCount.textContent = String(visibleItems.length);
-        dom.suggestionsContainer.innerHTML = '';
+        el.suggestedCount.textContent = String(filtered.length);
+        el.suggestedList.innerHTML = '';
 
-        if (visibleItems.length === 0) {
+        if (filtered.length === 0) {
           const empty = document.createElement('div');
-          empty.className = 'empty-box';
-          empty.textContent = state.items.length === 0
-            ? 'Предложений пока нет.'
-            : 'По выбранным фильтрам ничего не найдено.';
-          dom.suggestionsContainer.appendChild(empty);
+          empty.className = 'empty';
+          empty.textContent = state.items.length === 0 ? 'Предложений пока нет.' : 'Ничего не найдено.';
+          el.suggestedList.appendChild(empty);
           return;
         }
 
-        const fragment = document.createDocumentFragment();
+        const frag = document.createDocumentFragment();
+        for (const item of filtered) {
+          const row = document.createElement('article');
+          row.className = 'item';
+          if (state.freshIds.has(item.id)) row.classList.add('highlight');
 
-        for (const item of visibleItems) {
-          const card = document.createElement('article');
-          card.className = 'suggestion-card';
-          if (state.highlightedIds.has(item.id)) {
-            card.classList.add('flash-new');
-          }
+          const main = document.createElement('div');
+          main.className = 'item-main';
 
-          const body = document.createElement('div');
-          body.className = 'suggestion-body';
-
-          const head = document.createElement('div');
-          head.className = 'suggestion-head';
+          const top = document.createElement('div');
+          top.className = 'item-top';
 
           const badge = document.createElement('span');
-          badge.className = 'cat-badge';
+          badge.className = 'badge';
           badge.textContent = item.category;
 
-          const titleSpan = document.createElement('span');
-          titleSpan.className = 'suggestion-title';
-          titleSpan.textContent = item.title;
+          const title = document.createElement('span');
+          title.className = 'item-title';
+          title.textContent = item.title;
 
-          head.append(badge, titleSpan);
+          top.append(badge, title);
 
           const link = document.createElement('a');
-          link.className = 'suggestion-url';
+          link.className = 'item-link';
           link.href = item.url;
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           link.textContent = item.url;
 
           const meta = document.createElement('div');
-          meta.className = 'suggestion-meta';
-          const timeText = formatCreatedAt(item.createdAt);
-          meta.textContent = timeText
-            ? `ID: ${item.videoId} · В ${timeText}`
-            : `ID: ${item.videoId}`;
+          meta.className = 'item-meta';
+          const t = formatTime(item.createdAt);
+          meta.textContent = t ? `ID: ${item.videoId} · ${t}` : `ID: ${item.videoId}`;
 
-          body.append(head, link, meta);
+          main.append(top, link, meta);
 
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = 'remove-item-btn';
-          delBtn.textContent = 'Удалить';
-          delBtn.addEventListener('click', () => {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'danger-sm';
+          del.textContent = 'Удалить';
+          del.addEventListener('click', () => {
             state.items = state.items.filter((x) => x.id !== item.id);
-            persistItems(state.items);
-            emitSyncEvent('ITEM_REMOVED', { id: item.id });
-            renderModPanel();
+            saveItems(state.items);
+            sendEvent('REMOVE', { id: item.id });
+            renderList();
           });
 
-          card.append(body, delBtn);
-          fragment.appendChild(card);
+          row.append(main, del);
+          frag.appendChild(row);
         }
 
-        dom.suggestionsContainer.appendChild(fragment);
+        el.suggestedList.appendChild(frag);
       }
 
-      function setFormBusy(isBusy) {
-        state.submitting = isBusy;
-        dom.submitBtn.disabled = isBusy;
-        dom.resetBtn.disabled = isBusy;
-        dom.categoryInput.disabled = isBusy;
-        dom.youtubeInput.disabled = isBusy;
-        dom.submitBtn.textContent = isBusy ? 'Получаем название...' : 'Отправить';
+      function setBusy(isBusy) {
+        state.busy = isBusy;
+        el.submitBtn.disabled = isBusy;
+        el.clearBtn.disabled = isBusy;
+        el.category.disabled = isBusy;
+        el.ytUrl.disabled = isBusy;
+        el.submitBtn.textContent = isBusy ? 'Получаем название...' : 'Отправить';
       }
 
-      dom.form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        if (state.submitting) return;
+      el.form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (state.busy) return;
 
-        const category = ALLOWED_CATEGORIES.has(dom.categoryInput.value)
-          ? dom.categoryInput.value
-          : 'Видео';
+        const category = CATEGORIES.has(el.category.value) ? el.category.value : 'Видео';
+        const yt = parseYouTube(el.ytUrl.value);
 
-        const yt = extractYouTubeData(dom.youtubeInput.value);
         if (!yt) {
-          setStatus('Вставь корректную ссылку на YouTube (watch, youtu.be, shorts или live).', 'error');
-          dom.youtubeInput.focus();
+          showStatus('Вставь корректную ссылку на YouTube (watch, youtu.be, shorts или live).', 'error');
+          el.ytUrl.focus();
           return;
         }
 
-        const duplicate = state.items.find((x) => x.videoId === yt.videoId);
-        if (duplicate) {
-          setStatus(`Это видео уже есть в списке («${duplicate.category}»).`, 'warn', 4500);
+        const dup = state.items.find((x) => x.videoId === yt.videoId);
+        if (dup) {
+          showStatus(`Это видео уже есть в списке («${dup.category}»).`, 'warn', 4500);
           return;
         }
 
-        setFormBusy(true);
-        setStatus('Подтягиваем название видео с YouTube...', 'info');
+        setBusy(true);
+        showStatus('Подтягиваем название видео с YouTube...', 'info');
 
         try {
-          const titleInfo = await fetchVideoTitle(yt.canonicalUrl, yt.videoId);
-
-          const record = {
+          const titleData = await getYouTubeTitle(yt.canonicalUrl, yt.videoId);
+          const item = {
             id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
             category,
             videoId: yt.videoId,
             url: yt.canonicalUrl,
-            title: titleInfo.title,
+            title: titleData.title,
             createdAt: new Date().toISOString()
           };
 
-          state.items.unshift(record);
-          persistItems(state.items);
-          state.highlightedIds.add(record.id);
+          state.items.unshift(item);
+          saveItems(state.items);
+          state.freshIds.add(item.id);
           window.setTimeout(() => {
-            state.highlightedIds.delete(record.id);
-            if (state.isModerator) renderModPanel();
-          }, 2600);
+            state.freshIds.delete(item.id);
+            if (state.isModerator) renderList();
+          }, 2500);
 
-          emitSyncEvent('ITEM_ADDED', record);
-          dom.youtubeInput.value = '';
+          sendEvent('ADD', item);
+          el.ytUrl.value = '';
+          if (state.isModerator) renderList();
 
-          if (state.isModerator) {
-            renderModPanel();
-          }
-
-          if (titleInfo.ok) {
-            setStatus(`Добавлено в «${category}»: ${titleInfo.title}`, 'ok', 4500);
+          if (titleData.ok) {
+            showStatus(`Добавлено в «${category}»: ${titleData.title}`, 'ok', 4500);
           } else {
-            setStatus(`Добавлено в «${category}» (название не отдалось, сохранён ID ${yt.videoId}).`, 'warn', 5000);
+            showStatus(`Добавлено в «${category}» (сохранён ID ${yt.videoId}).`, 'warn', 4500);
           }
         } catch {
-          setStatus('Не удалось обработать ссылку. Проверь подключение и попробуй снова.', 'error');
+          showStatus('Ошибка при обработке ссылки. Попробуй ещё раз.', 'error');
         } finally {
-          setFormBusy(false);
+          setBusy(false);
         }
       });
 
-      dom.resetBtn.addEventListener('click', () => {
-        dom.youtubeInput.value = '';
-        clearStatus();
-        dom.youtubeInput.focus();
+      el.clearBtn.addEventListener('click', () => {
+        el.ytUrl.value = '';
+        hideStatus();
+        el.ytUrl.focus();
       });
 
-      dom.btnRoleViewer.addEventListener('click', () => {
+      el.btnViewer.addEventListener('click', () => {
         state.isModerator = false;
-        persistRole(false);
-        applyRoleVisibility();
+        saveRole(false);
+        syncRoleView();
       });
 
-      dom.btnRoleMod.addEventListener('click', () => {
+      el.btnModerator.addEventListener('click', () => {
         state.isModerator = true;
-        persistRole(true);
-        applyRoleVisibility();
+        saveRole(true);
+        syncRoleView();
       });
 
-      dom.searchInput.addEventListener('input', (e) => {
-        state.searchQuery = e.target.value || '';
-        renderModPanel();
+      el.navSuggest.addEventListener('click', () => {
+        el.sectionSuggest.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
-      dom.categoryFilter.addEventListener('change', (e) => {
-        state.categoryFilter = e.target.value || 'ALL';
-        renderModPanel();
-      });
-
-      dom.copyListBtn.addEventListener('click', async () => {
+      el.navSuggested.addEventListener('click', () => {
         if (!state.isModerator) return;
-        if (state.items.length === 0) {
-          setStatus('Список пока пуст — копировать нечего.', 'warn', 3500);
-          return;
-        }
+        el.sectionSuggested.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
 
-        const formatted = state.items
-          .map((item, index) => `${index + 1}. [${item.category}] ${item.title} — ${item.url}`)
+      el.searchBox.addEventListener('input', (e) => {
+        state.search = e.target.value || '';
+        renderList();
+      });
+
+      el.filterCat.addEventListener('change', (e) => {
+        state.categoryFilter = e.target.value || 'ALL';
+        renderList();
+      });
+
+      el.copyBtn.addEventListener('click', async () => {
+        if (!state.isModerator || state.items.length === 0) return;
+        const text = state.items
+          .map((x, i) => `${i + 1}. [${x.category}] ${x.title} — ${x.url}`)
           .join('\n');
-
         try {
-          await navigator.clipboard.writeText(formatted);
-          setStatus('Список скопирован в буфер обмена.', 'ok', 3500);
+          await navigator.clipboard.writeText(text);
+          showStatus('Список скопирован в буфер обмена.', 'ok', 3500);
         } catch {
-          setStatus('Браузер заблокировал доступ к буферу обмена.', 'warn', 4000);
+          showStatus('Не удалось скопировать список.', 'warn', 3500);
         }
       });
 
-      dom.clearListBtn.addEventListener('click', () => {
+      el.clearAllBtn.addEventListener('click', () => {
         if (!state.isModerator || state.items.length === 0) return;
         state.items = [];
-        persistItems(state.items);
-        emitSyncEvent('LIST_CLEARED', null);
-        renderModPanel();
-        setStatus('Список предложений очищен.', 'info', 3500);
+        saveItems(state.items);
+        sendEvent('CLEAR', null);
+        renderList();
+        showStatus('Список очищен.', 'info', 3500);
       });
 
-      setupRealtime();
-      applyRoleVisibility();
+      initSync();
+      syncRoleView();
     })();
   </script>
 </body>
