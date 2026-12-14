@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>nunno4ka — что посмотрим?</title>
+  <style>
+    :root {
+      --bg: #0f0f14;
+      --card: #181822;
+      --card-2: #21212e;
+      --text: #f5f5fa;
+      --muted: #9e9eb3;
+      --accent: #a855f7;
+      --accent-2: #ec4899;
+      --ok: #22c55e;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1f1633 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.live {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    input, select, button {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    button:hover { opacity: 0.94; }
+    button:active { transform: scale(0.99); }
+    button.secondary {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      width: auto;
+      padding: 8px 14px;
+      font-size: 13px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .tab.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(168, 85, 247, 0.16);
+    }
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+    .item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .thumb {
+      width: 92px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--card-2);
+      flex-shrink: 0;
+    }
+    .meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sub a {
+      color: #c4b5fd;
+      text-decoration: none;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .vote-btn {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .vote-btn.voted {
+      border-color: var(--accent);
+      background: rgba(168, 85, 247, 0.22);
+    }
+    .small-btn {
+      width: auto;
+      padding: 8px 10px;
+      font-size: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .host-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .host-bar input {
+      max-width: 220px;
+    }
+    .host-bar button {
+      width: auto;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>nunno4ka — предложка</h1>
+      <div id="connBadge" class="badge">Подключение...</div>
+    </div>
+
+    <form id="suggestForm" class="panel">
+      <div class="row">
+        <input id="urlInput" type="url" placeholder="Ссылка на YouTube / видео / сериал" required />
+        <input id="titleInput" type="text" placeholder="Название (для YouTube подставится само)" />
+      </div>
+      <div class="row">
+        <input id="authorInput" type="text" placeholder="Твой ник (необязательно)" />
+        <button id="submitBtn" type="submit">Предложить</button>
+      </div>
+      <div id="formStatus" class="status"></div>
+    </form>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="queue" type="button">Очередь просмотра</button>
+      <button class="tab" data-tab="watched" type="button">Просмотрено</button>
+      <button class="tab" data-tab="host" type="button">Режим ведущей</button>
+    </div>
+
+    <div id="hostPanel" class="panel" style="display: none;">
+      <div class="host-bar">
+        <input id="hostPinInput" type="password" placeholder="PIN ведущей" />
+        <button id="unlockBtn" type="button" class="secondary">Открыть скрытое</button>
+        <span id="hostState" class="badge">Скрыто от зрителей</span>
+      </div>
+      <div class="status">Предложения зрителей сначала попадают в скрытую модерацию, чтобы в основном списке оставались только отобранные позиции.</div>
+    </div>
+
+    <div id="itemsList" class="list"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://lapyexfzddhudgkvzmxz.supabase.co";
+    const SUPABASE_ANON_KEY = "Sb_publishable_tgcjdtbUnsnE-trrVeXsOA_aOhtOhHm";
+    const HOST_PIN = "1234"; // при желании поменяй на свой PIN
+
+    const connBadge = document.getElementById("connBadge");
+    const form = document.getElementById("suggestForm");
+    const urlInput = document.getElementById("urlInput");
+    const titleInput = document.getElementById("titleInput");
+    const authorInput = document.getElementById("authorInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const formStatus = document.getElementById("formStatus");
+    const itemsList = document.getElementById("itemsList");
+    const hostPanel = document.getElementById("hostPanel");
+    const hostPinInput = document.getElementById("hostPinInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const hostState = document.getElementById("hostState");
+
+    let supabase = null;
+    let items = [];
+    let currentTab = "queue";
+    let isHostUnlocked = false;
+    let votedIds = new Set(JSON.parse(localStorage.getItem("nunno_voted") || "[]"));
+
+    function extractYouTubeId(rawUrl) {
+      try {
+        const u = new URL(rawUrl);
+        if (u.hostname.includes("youtu.be")) return u.pathname.slice(1).split("/")[0];
+        if (u.searchParams.get("v")) return u.searchParams.get("v");
+        const m = u.pathname.match(/\/(shorts|embed|live)\/([^/?]+)/);
+        return m ? m[2] : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchYouTubeTitle(rawUrl) {
+      const vid = extractYouTubeId(rawUrl);
+      if (!vid) return null;
+      try {
+        const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${encodeURIComponent(vid)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data.title || null;
+      } catch {
+        return null;
+      }
+    }
+
+    urlInput.addEventListener("blur", async () => {
+      if (titleInput.value.trim()) return;
+      const autoTitle = await fetchYouTubeTitle(urlInput.value.trim());
+      if (autoTitle && !titleInput.value.trim()) {
+        titleInput.value = autoTitle;
+      }
+    });
+
+    function saveLocalFallback() {
+      localStorage.setItem("nunno_items_fallback", JSON.stringify(items));
+    }
+
+    function loadLocalFallback() {
+      items = JSON.parse(localStorage.getItem("nunno_items_fallback") || "[]");
+    }
+
+    async function initSupabase() {
+      try {
+        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { data, error } = await supabase
+          .from("watch_items")
+          .select("*")
+          .order("votes", { ascending: false })
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        items = data || [];
+        connBadge.textContent = "Supabase • Live";
+        connBadge.classList.add("live");
+
+        supabase
+          .channel("watch_items_changes")
+          .on("postgres_changes", { event: "*", schema: "public", table: "watch_items" }, () => {
+            refreshItems();
+          })
+          .subscribe();
+      } catch (err) {
+        console.warn("Supabase fallback:", err);
+        connBadge.textContent = "Локальный режим";
+        loadLocalFallback();
+      }
+      render();
+    }
+
+    async function refreshItems() {
+      if (!supabase) return;
+      const { data, error } = await supabase
+        .from("watch_items")
+        .select("*")
+        .order("votes", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (!error && data) {
+        items = data;
+        render();
+      }
+    }
+
+    function escapeHtml(str = "") {
+      return str.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function render() {
+      hostPanel.style.display = currentTab === "host" ? "block" : "none";
+
+      let filtered = [];
+      if (currentTab === "queue") {
+        filtered = items.filter((i) => i.status === "approved");
+      } else if (currentTab === "watched") {
+        filtered = items.filter((i) => i.status === "watched");
+      } else if (currentTab === "host") {
+        filtered = isHostUnlocked ? items.filter((i) => i.status === "pending") : [];
+      }
+
+      if (currentTab === "host" && !isHostUnlocked) {
+        itemsList.innerHTML = `<div class="empty">Введи PIN ведущей выше, чтобы посмотреть скрытые предложения зрителей.</div>`;
+        return;
+      }
+
+      if (!filtered.length) {
+        itemsList.innerHTML = `<div class="empty">Здесь пока пусто.</div>`;
+        return;
+      }
+
+      itemsList.innerHTML = filtered.map((item) => {
+        const ytId = extractYouTubeId(item.url);
+        const thumb = ytId
+          ? `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`
+          : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='100'%3E%3Crect width='100%25' height='100%25' fill='%2321212e'/%3E%3Ctext x='50%25' y='54%25' fill='%239e9eb3' font-size='14' text-anchor='middle' font-family='sans-serif'%3EVIDEO%3C/text%3E%3C/svg%3E";
+        const hasVoted = votedIds.has(String(item.id));
+
+        return `
+          <div class="item">
+            <img class="thumb" src="${thumb}" alt="" loading="lazy" />
+            <div class="meta">
+              <div class="title">${escapeHtml(item.title || item.url)}</div>
+              <div class="sub">
+                ${item.author ? `<span>от ${escapeHtml(item.author)}</span>` : ""}
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Открыть ссылку</a>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="vote-btn ${hasVoted ? "voted" : ""}" data-vote="${item.id}" type="button">
+                ▲ ${item.votes ?? 0}
+              </button>
+              ${isHostUnlocked && item.status === "pending" ? `
+                <button class="small-btn" data-approve="${item.id}" type="button">В очередь</button>
+              ` : ""}
+              ${isHostUnlocked && item.status === "approved" ? `
+                <button class="small-btn" data-watch="${item.id}" type="button">Смотрели</button>
+              ` : ""}
+              ${isHostUnlocked ? `
+                <button class="small-btn" data-del="${item.id}" type="button">✕</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      submitBtn.disabled = true;
+      formStatus.textContent = "Добавляю...";
+
+      let title = titleInput.value.trim();
+      if (!title) {
+        title = (await fetchYouTubeTitle(url)) || url;
+      }
+
+      const payload = {
+        url,
+        title,
+        author: authorInput.value.trim() || null,
+        status: "pending",
+        votes: 1
+      };
+
+      try {
+        if (supabase) {
+          const { data, error } = await supabase.from("watch_items").insert(payload).select().single();
+          if (error) throw error;
+          if (data?.id) {
+            votedIds.add(String(data.id));
+            localStorage.setItem("nunno_voted", JSON.stringify([...votedIds]));
+          }
+          await refreshItems();
+        } else {
+          const localItem = { id: Date.now(), ...payload };
+          items.unshift(localItem);
+          saveLocalFallback();
+          render();
+        }
+        urlInput.value = "";
+        titleInput.value = "";
+        formStatus.textContent = "Отправлено! Появится после проверки ведущей.";
+      } catch (err) {
+        console.error(err);
+        formStatus.textContent = "Ошибка отправки — проверь таблицу watch_items и политики RLS в Supabase.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    itemsList.addEventListener("click", async (e) => {
+      const voteBtn = e.target.closest("[data-vote]");
+      const approveBtn = e.target.closest("[data-approve]");
+      const watchBtn = e.target.closest("[data-watch]");
+      const delBtn = e.target.closest("[data-del]");
+
+      if (voteBtn) {
+        const id = voteBtn.dataset.vote;
+        const target = items.find((i) => String(i.id) === String(id));
+        if (!target) return;
+        const delta = votedIds.has(String(id)) ? -1 : 1;
+        const nextVotes = Math.max(0, (target.votes || 0) + delta);
+
+        if (delta > 0) votedIds.add(String(id));
+        else votedIds.delete(String(id));
+        localStorage.setItem("nunno_voted", JSON.stringify([...votedIds]));
+        target.votes = nextVotes;
+        render();
+
+        if (supabase) {
+          await supabase.from("watch_items").update({ votes: nextVotes }).eq("id", id);
+        } else {
+          saveLocalFallback();
+        }
+      }
+
+      if (approveBtn && isHostUnlocked) {
+        const id = approveBtn.dataset.approve;
+        if (supabase) {
+          await supabase.from("watch_items").update({ status: "approved" }).eq("id", id);
+          await refreshItems();
+        }
+      }
+
+      if (watchBtn && isHostUnlocked) {
+        const id = watchBtn.dataset.watch;
+        if (supabase) {
+          await supabase.from("watch_items").update({ status: "watched" }).eq("id", id);
+          await refreshItems();
+        }
+      }
+
+      if (delBtn && isHostUnlocked) {
+        const id = delBtn.dataset.del;
+        if (supabase) {
+          await supabase.from("watch_items").delete().eq("id", id);
+          await refreshItems();
+        }
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    unlockBtn.addEventListener("click", () => {
+      if (hostPinInput.value === HOST_PIN) {
+        isHostUnlocked = true;
+        hostState.textContent = "Режим ведущей открыт";
+        hostState.classList.add("live");
+        render();
+      } else {
+        hostState.textContent = "Неверный PIN";
+      }
+    });
+
+    initSupabase();
+  </script>
+</body>
+</html>
