@@ -38,7 +38,6 @@
       padding: 24px 20px 70px;
     }
 
-    /* Top bar with moderation button in top-right */
     .topbar {
       display: flex;
       justify-content: flex-end;
